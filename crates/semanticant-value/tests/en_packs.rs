@@ -81,3 +81,19 @@ fn french_calendar_pack_reads_french_dates() {
         "English month is not in the French pack"
     );
 }
+
+#[test]
+fn german_units_pack_reads_german_quantities() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packs/de/units");
+    let ut = UnitTable::from_pack(&Pack::open(&dir).unwrap()).unwrap();
+    let nr = NumberRules::from_pack(&open("number-words"), ',', &['.']).unwrap();
+    let q = parse_quantities("Er wiegt 2,5 Kilogramm", &nr, &ut);
+    assert_eq!(q.len(), 1);
+    assert_eq!(q[0].value.value.unit, "kg");
+    assert_eq!(q[0].value.value.value.to_string(), "2.5");
+    assert_eq!(parse_quantities("12 Stunden", &nr, &ut)[0].value.value.unit, "h");
+    assert!(
+        parse_quantities("walk 3 miles", &nr, &ut).is_empty(),
+        "English unit is not in the German pack"
+    );
+}

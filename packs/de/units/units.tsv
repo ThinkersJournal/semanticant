@@ -1,0 +1,47 @@
+# German units. Self-authored for semanticant. Same columns and bases as packs/en/units.
+mm	mm	length	0.001
+Millimeter	mm	length	0.001
+cm	cm	length	0.01
+Zentimeter	cm	length	0.01
+m	m	length	1
+Meter	m	length	1
+km	km	length	1000
+Kilometer	km	length	1000
+mg	mg	mass	0.000001
+Milligramm	mg	mass	0.000001
+g	g	mass	0.001
+Gramm	g	mass	0.001
+kg	kg	mass	1
+Kilogramm	kg	mass	1
+Kilo	kg	mass	1
+Pfund	lb	mass	0.5
+ml	ml	volume	0.001
+Milliliter	ml	volume	0.001
+l	l	volume	1
+Liter	l	volume	1
+s	s	time	1
+Sekunde	s	time	1
+Sekunden	s	time	1
+min	min	time	60
+Minute	min	time	60
+Minuten	min	time	60
+h	h	time	3600
+Std	h	time	3600
+Stunde	h	time	3600
+Stunden	h	time	3600
+Tag	day	time	86400
+Tage	day	time	86400
+Tagen	day	time	86400
+Woche	week	time	604800
+Wochen	week	time	604800
+%	percent	ratio	0.01
+Prozent	percent	ratio	0.01
+Byte	B	data	1
+Bytes	B	data	1
+kB	KB	data	1000
+MB	MB	data	1000000
+GB	GB	data	1000000000
+°C	C	temperature	1.8	32
+Grad Celsius	C	temperature	1.8	32
+°F	F	temperature	1
+Grad Fahrenheit	F	temperature	1
