@@ -95,3 +95,26 @@ fn french_cue_pack_scopes_and_suppresses() {
         "`pas de changement` is a pseudo-cue"
     );
 }
+
+#[test]
+fn spanish_cue_pack_scopes_and_suppresses() {
+    let es = load("es/cues");
+    let t = "No hay fractura pero dolor persiste.";
+    let f = find_cues(&rules_toks(t), &es);
+    let neg: Vec<_> = f
+        .iter()
+        .filter(|v| v.value.kind == CueKind::Negation)
+        .collect();
+    assert_eq!(neg.len(), 1, "{f:?}");
+    let scope = neg[0].value.scope.unwrap().slice(t).unwrap();
+    assert!(
+        scope.contains("fractura") && !scope.contains("dolor"),
+        "{scope:?}"
+    );
+    let t2 = "Sin embargo mejora.";
+    let f2 = find_cues(&rules_toks(t2), &es);
+    assert!(
+        !f2.is_empty() && f2.iter().all(|v| v.value.suppressed),
+        "`sin embargo` is a pseudo-cue"
+    );
+}

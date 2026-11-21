@@ -1,0 +1,22 @@
+schema = 1
+name = "es-cues"
+version = "0.1.3"
+kind = "cues"
+lang = "es"
+
+[provenance]
+source = "self-authored for semanticant"
+licence = "MIT OR Apache-2.0"
+credit = "semanticant contributors"
+
+[[files]]
+name = "cues.tsv"
+sha256 = "13411cd189404a39355e3eb53c50e2c01f476dbbf6094cd0a158ddad455e3a00"
+
+[[files]]
+name = "terminators.tsv"
+sha256 = "0232fa532c6defb83c97c2d570b58edb4156b598d60f7e54d85d7e204ee036d0"
+
+[[files]]
+name = "pseudo.tsv"
+sha256 = "5d7413af48cee50ee5c4d552382de124b34000f7ec8f2facde809c565aed9d7f"

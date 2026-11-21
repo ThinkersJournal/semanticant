@@ -9,6 +9,7 @@ One version for the whole project. Pre-1.0: a breaking change bumps the second n
 
 - `packs/fr/calendar/`: French month names and ordinal suffixes (self-authored, checksummed), with a load test that checks the parsed year, month and day.
 - `packs/fr/cues/`: French negation, modality and hedge cues with terminators and pseudo-cues (self-authored, checksummed), with a scope-and-suppression load test.
+- `packs/es/cues/`: Spanish negation, modality and hedge cues with terminators and pseudo-cues (self-authored, checksummed), with a scope-and-suppression load test. No `es/calendar` yet: `3 de marzo de 2026` needs a connector word the date parser does not accept.
 
 ## 0.1.3
 
