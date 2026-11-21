@@ -5,6 +5,9 @@ One version for the whole project. Pre-1.0: a breaking change bumps the second n
 ## 0.1.4
 
 - CI: the `deny` job's cargo-deny action is repinned to the composite action's fixed defaults (`--all-features`, the Docker action's argument order).
+## Unreleased
+
+- `packs/fr/calendar/`: French month names and ordinal suffixes (self-authored, checksummed), with a load test that checks the parsed year, month and day.
 
 ## 0.1.3
 
