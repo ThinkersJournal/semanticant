@@ -91,7 +91,10 @@ fn german_units_pack_reads_german_quantities() {
     assert_eq!(q.len(), 1);
     assert_eq!(q[0].value.value.unit, "kg");
     assert_eq!(q[0].value.value.value.to_string(), "2.5");
-    assert_eq!(parse_quantities("12 Stunden", &nr, &ut)[0].value.value.unit, "h");
+    assert_eq!(
+        parse_quantities("12 Stunden", &nr, &ut)[0].value.value.unit,
+        "h"
+    );
     assert!(
         parse_quantities("walk 3 miles", &nr, &ut).is_empty(),
         "English unit is not in the German pack"
