@@ -39,6 +39,7 @@ pub struct DateMatch {
 pub struct CalendarRules {
     months: HashMap<String, u8>,
     ordinals: HashSet<String>,
+    connectors: HashSet<String>,
     am: HashSet<String>,
     pm: HashSet<String>,
 }
@@ -59,6 +60,11 @@ impl CalendarRules {
         self.ordinals.insert(suffix.to_lowercase());
         self
     }
+    /// Add a connector word that may sit between day, month and year of a day-first textual date ("de" in `3 de marzo de 2026`).
+    pub fn with_connector(mut self, word: &str) -> Self {
+        self.connectors.insert(word.to_lowercase());
+        self
+    }
     /// Add a before-noon marker ("am").
     pub fn with_am(mut self, w: &str) -> Self {
         self.am.insert(w.to_lowercase());
@@ -70,7 +76,7 @@ impl CalendarRules {
         self
     }
     /// Build from a pack of `kind = "calendar"`: `months.tsv` (`name<TAB>1..12`, required), `ordinals.tsv` (one suffix per row) and
-    /// `meridiem.tsv` (`word<TAB>am|pm`), both optional.
+    /// `meridiem.tsv` (`word<TAB>am|pm`) and `connectors.tsv` (one word per row), all optional.
     pub fn from_pack(pack: &Pack) -> Result<Self, ValueError> {
         let kind = &pack.manifest().kind;
         if kind != "calendar" {
@@ -99,6 +105,9 @@ impl CalendarRules {
         }
         for row in pack.tsv("ordinals.tsv").unwrap_or_default() {
             r = r.with_ordinal(row[0]);
+        }
+        for row in pack.tsv("connectors.tsv").unwrap_or_default() {
+            r = r.with_connector(row[0]);
         }
         for (n, row) in pack
             .tsv("meridiem.tsv")
@@ -181,6 +190,18 @@ fn punct(t: Option<&Tk>) -> Option<char> {
 }
 
 /// Is this (year?, month, day?) a real calendar date? Uses `jiff` for the calendar. A day without a year is checked against a leap year.
+/// Tokens taken by `Space connector` at `i` when the connector is followed by a space (so `i + len` is that space); else 0.
+fn connector_len(text: &str, t: &[Tk], i: usize, rules: &CalendarRules) -> usize {
+    let hit = t.get(i).is_some_and(|x| x.kind == Kind::Space)
+        && t.get(i + 1).is_some_and(|x| {
+            x.kind == Kind::Alpha
+                && rules
+                    .connectors
+                    .contains(&text[x.start..x.end].to_lowercase())
+        })
+        && t.get(i + 2).is_some_and(|x| x.kind == Kind::Space);
+    if hit { 2 } else { 0 }
+}
 fn valid(year: Option<i32>, month: u32, day: Option<u32>) -> bool {
     if !(1..=12).contains(&month) {
         return false;
@@ -366,6 +387,7 @@ fn date_at(
                 }) {
                     j += 1;
                 }
+                j += connector_len(text, t, j, rules);
                 if t.get(j).is_some_and(|x| x.kind == Kind::Space)
                     && t.get(j + 1).is_some_and(|x| x.kind == Kind::Alpha)
                     && let Some(&month) = rules
@@ -379,6 +401,7 @@ fn date_at(
                         if punct(t.get(k)) == Some(',') {
                             k += 1;
                         }
+                        k += connector_len(text, t, k, rules);
                         if t.get(k).is_some_and(|x| x.kind == Kind::Space) {
                             k += 1;
                         } else {
