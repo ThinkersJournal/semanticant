@@ -62,3 +62,41 @@ fn german_calendar_pack_reads_german_dates() {
         "English month is not in the German pack"
     );
 }
+
+#[test]
+fn french_calendar_pack_reads_french_dates() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packs/fr/calendar");
+    let cal = CalendarRules::from_pack(&Pack::open(&dir).unwrap()).unwrap();
+    let ymd = |t: &str| {
+        let d = parse_dates(t, &cal);
+        assert_eq!(d.len(), 1, "{t}");
+        let r = d[0].readings[0].value;
+        (r.year, r.month, r.day)
+    };
+    assert_eq!(ymd("le 3 mars 2026"), (Some(2026), Some(3), Some(3)));
+    assert_eq!(ymd("le 1er janvier 2026"), (Some(2026), Some(1), Some(1)));
+    assert_eq!(ymd("le 14 août 2026"), (Some(2026), Some(8), Some(14)));
+    assert!(
+        parse_dates("on 3 March 2026", &cal).is_empty(),
+        "English month is not in the French pack"
+    );
+}
+
+#[test]
+fn german_units_pack_reads_german_quantities() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packs/de/units");
+    let ut = UnitTable::from_pack(&Pack::open(&dir).unwrap()).unwrap();
+    let nr = NumberRules::from_pack(&open("number-words"), ',', &['.']).unwrap();
+    let q = parse_quantities("Er wiegt 2,5 Kilogramm", &nr, &ut);
+    assert_eq!(q.len(), 1);
+    assert_eq!(q[0].value.value.unit, "kg");
+    assert_eq!(q[0].value.value.value.to_string(), "2.5");
+    assert_eq!(
+        parse_quantities("12 Stunden", &nr, &ut)[0].value.value.unit,
+        "h"
+    );
+    assert!(
+        parse_quantities("walk 3 miles", &nr, &ut).is_empty(),
+        "English unit is not in the German pack"
+    );
+}

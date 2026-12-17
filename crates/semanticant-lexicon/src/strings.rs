@@ -45,6 +45,53 @@ impl Measure<str> for Levenshtein {
     }
 }
 
+/// Normalised Damerau-Levenshtein similarity (restricted: optimal string alignment) over Unicode scalar values: `1 - distance / max_len`.
+/// An adjacent swap is one edit, but no substring is edited more than once (`ca` to `abc` is 3, not 2).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DamerauLevenshtein;
+
+impl DamerauLevenshtein {
+    /// The edit distance (insert, delete, substitute, adjacent swap) between two strings.
+    pub fn distance(a: &str, b: &str) -> usize {
+        let (a, b) = (chars(a), chars(b));
+        let mut rows = vec![vec![0usize; b.len() + 1]; a.len() + 1];
+        for (j, c) in rows[0].iter_mut().enumerate() {
+            *c = j;
+        }
+        for (i, row) in rows.iter_mut().enumerate() {
+            row[0] = i;
+        }
+        for i in 1..=a.len() {
+            for j in 1..=b.len() {
+                let mut d = (rows[i - 1][j - 1] + usize::from(a[i - 1] != b[j - 1]))
+                    .min(rows[i - 1][j] + 1)
+                    .min(rows[i][j - 1] + 1);
+                if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                    d = d.min(rows[i - 2][j - 2] + 1);
+                }
+                rows[i][j] = d;
+            }
+        }
+        rows[a.len()][b.len()]
+    }
+}
+
+impl Measure<str> for DamerauLevenshtein {
+    fn score(&self, a: &str, b: &str) -> Verdict<f64> {
+        let max = a.chars().count().max(b.chars().count());
+        let d = Self::distance(a, b);
+        let s = if max == 0 {
+            1.0
+        } else {
+            1.0 - d as f64 / max as f64
+        };
+        Verdict::new(s).because(Reason::new(
+            "lexicon.string.damerau_levenshtein",
+            format!("restricted edit distance {d} over max length {max}"),
+        ))
+    }
+}
+
 /// Jaro-Winkler similarity (prefix scale 0.1, prefix cap 4, boost only when Jaro >= 0.7).
 #[derive(Debug, Clone, Copy, Default)]
 pub struct JaroWinkler;

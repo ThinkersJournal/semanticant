@@ -1,0 +1,15 @@
+# phrase, kind, direction, window, strength. Self-authored.
+no	negation	forward	4	1.0
+ningún	negation	forward	4	1.0
+ninguno	negation	forward	4	1.0
+ninguna	negation	forward	4	1.0
+sin	negation	forward	4	1.0
+nunca	negation	forward	4	1.0
+jamás	negation	forward	4	1.0
+ausencia de	negation	forward	5	1.0
+puede	modality	forward	3	0.5
+debe	modality	forward	3	1.0
+hay que	modality	forward	3	0.7
+quizás	hedge	forward	3	0.5
+probablemente	hedge	forward	3	0.7
+parece	hedge	forward	4	0.6

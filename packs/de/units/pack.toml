@@ -1,0 +1,14 @@
+schema = 1
+name = "de-units"
+version = "0.1.2"
+kind = "units"
+lang = "de"
+
+[provenance]
+source = "self-authored for semanticant"
+licence = "MIT OR Apache-2.0"
+credit = "semanticant contributors"
+
+[[files]]
+name = "units.tsv"
+sha256 = "2923355469dfc643261652aadb06733266783285bf5bcdb466652e926ce1cbc9"

@@ -391,3 +391,22 @@ fn equally_informative_ancestors_resolve_deterministically() {
         );
     }
 }
+
+#[test]
+fn damerau_levenshtein_counts_a_swap_as_one_edit() {
+    // Restricted (optimal string alignment): an adjacent swap is one edit, but no substring is edited twice.
+    assert_eq!(DamerauLevenshtein::distance("ca", "ac"), 1);
+    assert_eq!(Levenshtein::distance("ca", "ac"), 2);
+    assert_eq!(DamerauLevenshtein::distance("ca", "abc"), 3);
+    assert_eq!(DamerauLevenshtein::distance("kitten", "sitting"), 3);
+    assert_eq!(DamerauLevenshtein::distance("", "abc"), 3);
+    assert_eq!(DamerauLevenshtein::distance("abcd", "acbd"), 1);
+    close(
+        DamerauLevenshtein.score("teh", "the").value,
+        1.0 - 1.0 / 3.0,
+    );
+    close(DamerauLevenshtein.score("", "").value, 1.0);
+    close(DamerauLevenshtein.score("abc", "").value, 0.0);
+    let v = DamerauLevenshtein.score("ab", "ba");
+    assert_eq!(v.reasons[0].rule, "lexicon.string.damerau_levenshtein");
+}

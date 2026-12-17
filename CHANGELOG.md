@@ -6,6 +6,15 @@ One version for the whole project. Pre-1.0: a breaking change bumps the second n
 
 - CI: the `deny` job's cargo-deny action is repinned to the composite action's fixed defaults (`--all-features`, the Docker action's argument order).
 
+## 0.1.5 (allocated by pm-assist 2026-12-17; additive, not breaking)
+
+- `packs/fr/calendar/`: French month names and ordinal suffixes (self-authored, checksummed), with a load test that checks the parsed year, month and day.
+- `packs/fr/cues/`: French negation, modality and hedge cues with terminators and pseudo-cues (self-authored, checksummed), with a scope-and-suppression load test.
+- `packs/es/cues/`: Spanish negation, modality and hedge cues with terminators and pseudo-cues (self-authored, checksummed), with a scope-and-suppression load test. No `es/calendar` yet: `3 de marzo de 2026` needs a connector word the date parser does not accept.
+- `semanticant-lexicon`: `DamerauLevenshtein` string measure (restricted / optimal string alignment: an adjacent swap is one edit).
+- `packs/de/units/`: German units pack with a load test.
+- `HANDOFF.md` is no longer tracked (working note); serde 1.0.230.
+
 ## 0.1.3
 
 - `easyants-card.toml` and `examples/quickstart.rs` (built by CI through the unpublished `semanticant-examples` crate); README states the real publish status.
