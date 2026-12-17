@@ -2,6 +2,10 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
+## 0.1.4
+
+- CI: the `deny` job's cargo-deny action is repinned to the composite action's fixed defaults (`--all-features`, the Docker action's argument order).
+
 ## 0.1.3
 
 - `easyants-card.toml` and `examples/quickstart.rs` (built by CI through the unpublished `semanticant-examples` crate); README states the real publish status.
