@@ -100,3 +100,36 @@ fn german_units_pack_reads_german_quantities() {
         "English unit is not in the German pack"
     );
 }
+
+#[test]
+fn spanish_calendar_pack_reads_connector_dates() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packs/es/calendar");
+    let cal = CalendarRules::from_pack(&Pack::open(&dir).unwrap()).unwrap();
+    let ymd = |t: &str| {
+        let d = parse_dates(t, &cal);
+        assert_eq!(d.len(), 1, "{t}");
+        let r = d[0].readings[0].value;
+        (r.year, r.month, r.day)
+    };
+    assert_eq!(ymd("el 3 de marzo de 2026"), (Some(2026), Some(3), Some(3)));
+    assert_eq!(ymd("el 14 de agosto"), (None, Some(8), Some(14)));
+    assert_eq!(ymd("3 de Marzo, 2026"), (Some(2026), Some(3), Some(3)));
+    // "de" is only a connector between day, month and year
+    assert!(parse_dates("3 de de marzo", &cal).is_empty());
+    let span = parse_dates("el 3 de marzo de 2026 fue", &cal)[0].span;
+    assert_eq!((span.start(), span.end()), (3, 21));
+}
+
+#[test]
+fn connectors_are_off_without_the_pack_row() {
+    let cal = CalendarRules::new().with_month("marzo", 3);
+    assert!(parse_dates("3 de marzo de 2026", &cal).is_empty());
+    let d = parse_dates("3 marzo 2026", &cal);
+    assert_eq!(d.len(), 1);
+    // with the connector, the same rules read the Spanish form identically
+    let with = cal.with_connector("de");
+    assert_eq!(
+        parse_dates("3 de marzo de 2026", &with)[0].readings[0].value,
+        d[0].readings[0].value
+    );
+}

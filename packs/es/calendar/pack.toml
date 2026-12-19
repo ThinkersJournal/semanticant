@@ -1,0 +1,18 @@
+schema = 1
+name = "es-calendar"
+version = "0.1.2"
+kind = "calendar"
+lang = "es"
+
+[provenance]
+source = "self-authored for semanticant"
+licence = "MIT OR Apache-2.0"
+credit = "semanticant contributors"
+
+[[files]]
+name = "months.tsv"
+sha256 = "175cc422151bd9c65637c1a8d37604f1b97a6e8d63eae3f4a327f1c379a6b29d"
+
+[[files]]
+name = "connectors.tsv"
+sha256 = "ff6cf91d2ed5b200f8902079a7eac8b927fa934dd63d28e05e04c3749437906c"

@@ -19,3 +19,6 @@ semanticant-core = { version = "0.1.0", path = "../semanticant-core" }
 semanticant-pack = { version = "0.1.1", path = "../semanticant-pack" }
 rust_decimal = { version = "1.43.0", default-features = false, features = ["std"] }
 jiff = { version = "1.0.1", default-features = false, features = ["std"] }
+
+[package.metadata.docs.rs]
+all-features = true

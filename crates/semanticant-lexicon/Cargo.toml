@@ -17,3 +17,6 @@ workspace = true
 [dependencies]
 semanticant-core = { version = "0.1.0", path = "../semanticant-core" }
 semanticant-pack = { version = "0.1.1", path = "../semanticant-pack" }
+
+[package.metadata.docs.rs]
+all-features = true

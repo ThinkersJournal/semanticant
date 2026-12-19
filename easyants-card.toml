@@ -5,3 +5,4 @@ install_url = "https://crates.io/crates/semanticant-value"
 install_snippet = "cargo add semanticant-value semanticant-pack"
 docs = "https://github.com/ThinkersJournal/semanticant"
 example_path = "examples/quickstart.rs"
+example_lines = [2, 10]

@@ -18,3 +18,6 @@ workspace = true
 semanticant-core = { version = "0.1.0", path = "../semanticant-core" }
 semanticant-pack = { version = "0.1.1", path = "../semanticant-pack" }
 semanticant-text = { version = "0.1.1", path = "../semanticant-text" }
+
+[package.metadata.docs.rs]
+all-features = true
