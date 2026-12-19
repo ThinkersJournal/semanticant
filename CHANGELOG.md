@@ -6,10 +6,13 @@ One version for the whole project. Pre-1.0: a breaking change bumps the second n
 
 - CI: the `deny` job's cargo-deny action is repinned to the composite action's fixed defaults (`--all-features`, the Docker action's argument order).
 
-## 0.1.5 (allocated by pm-assist 2026-12-17; additive, not breaking)
+## 0.1.6 (allocated by pm-assist 2026-12-19; additive, not breaking)
 
 - `semanticant-value`: `CalendarRules::with_connector` and an optional `connectors.tsv` in calendar packs: a connector word may sit between day, month and year of a day-first textual date (`3 de marzo de 2026`). Additive: with no connectors, parses are unchanged. `packs/es/calendar/` uses it.
 - Card: `example_lines = [2, 10]` hides the repo-root comment; lockfile updated to latest.
+
+## 0.1.5 (allocated by pm-assist 2026-12-17; additive, not breaking)
+
 - `packs/fr/calendar/`: French month names and ordinal suffixes (self-authored, checksummed), with a load test that checks the parsed year, month and day.
 - `packs/fr/cues/`: French negation, modality and hedge cues with terminators and pseudo-cues (self-authored, checksummed), with a scope-and-suppression load test.
 - `packs/es/cues/`: Spanish negation, modality and hedge cues with terminators and pseudo-cues (self-authored, checksummed), with a scope-and-suppression load test. No `es/calendar` yet: `3 de marzo de 2026` needs a connector word the date parser does not accept.
