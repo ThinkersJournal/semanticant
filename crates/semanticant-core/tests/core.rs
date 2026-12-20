@@ -223,3 +223,11 @@ fn errors_display_name_the_input() {
     let e: Box<dyn std::error::Error> = Box::new(CoreError::UnsupportedSchema(7));
     assert!(e.to_string().contains('7'));
 }
+
+#[test]
+fn a_span_converts_into_the_byte_range_of_a_reason() {
+    let r = Reason::at("a.span", Span::new(2, 5).unwrap(), "x");
+    let b = r.span.unwrap();
+    assert_eq!((b.start(), b.end()), (2, 5));
+    assert_eq!(ByteRange::from(Span::new(0, 0).unwrap()).end(), 0);
+}

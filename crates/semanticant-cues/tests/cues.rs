@@ -188,7 +188,8 @@ fn pseudo_cues_suppress_but_stay_visible() {
         .iter()
         .find(|x| x.rule == "cues.cue.suppressed_pseudo")
         .unwrap();
-    assert_eq!(pseudo.span.unwrap().slice(t), Some("no increase"));
+    let pb = pseudo.span.unwrap();
+    assert_eq!(t.get(pb.start()..pb.end()), Some("no increase"));
     let t2 = "It is not only cheap.";
     assert!(run(t2, &en())[0].3);
     // a cue that merely touches a pseudo phrase is not suppressed

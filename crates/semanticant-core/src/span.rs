@@ -7,6 +7,12 @@ pub struct Span {
     end: usize,
 }
 
+impl From<Span> for crate::ByteRange {
+    fn from(s: Span) -> Self {
+        crate::ByteRange::new(s.start, s.end).expect("a Span is already ordered")
+    }
+}
+
 impl Span {
     /// Build a span; `start > end` is an error.
     pub fn new(start: usize, end: usize) -> Result<Self, CoreError> {

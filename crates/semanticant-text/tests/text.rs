@@ -144,12 +144,16 @@ fn sentences_abbreviation_data_merges_and_explains() {
     let first = &v[0];
     assert_eq!(first.reasons.len(), 1);
     assert_eq!(first.reasons[0].rule, "text.sentence.abbreviation");
-    assert_eq!(first.reasons[0].span.unwrap().slice(text), Some("Dr"));
+    let r = first.reasons[0].span.unwrap();
+    assert_eq!(text.get(r.start()..r.end()), Some("Dr"));
     // second sentence merged twice, reasons name each abbreviation
     let abbr: Vec<&str> = v[1]
         .reasons
         .iter()
-        .map(|r| r.span.unwrap().slice(text).unwrap())
+        .map(|r| {
+            let b = r.span.unwrap();
+            &text[b.start()..b.end()]
+        })
         .collect();
     assert_eq!(abbr, vec!["e.g", "Mr"]);
     // an unmerged sentence says so
