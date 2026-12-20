@@ -7,6 +7,7 @@ One version for the whole project. Pre-1.0, a breaking change bumps the second n
 `Reason` and `Verdict` now come from the shared `ant-trace` crate, which `semanticant-core` depends on and re-exports (`semanticant_core::{Reason, Verdict, ByteRange}`). Code that imports them from `semanticant_core` keeps compiling.
 
 - `Reason::span` is `Option<ByteRange>`, not `Option<Span>`. `ByteRange` has `start()` and `end()` like `Span`, but no `slice`, `len`, `contains` or `overlaps`. To quote the evidence: `text.get(r.start()..r.end())`. To get a `Span` back: `Span::new(r.start(), r.end())`.
+- A `Reason` built with a struct literal needs `span: Some(span.into())`.
 - `Reason::at` takes `impl Into<ByteRange>`: a `Span` still works (`impl From<Span> for ByteRange` is in `semanticant-core`).
 - `semanticant-core` is no longer standard-library only: it has one dependency, `ant-trace`.
 - Tell-tale compile errors: "no method named `slice` found for struct `ByteRange`", and a mismatched-types error where a `Reason`'s span is passed as a `Span`.
