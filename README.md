@@ -14,6 +14,44 @@ Comprehensive tool libraries covering the whole field of semantics and semantic 
 | `semanticant-value` | numbers, quantities and units, dates, times |
 | `semanticant-cues` | negation, modality and hedge cues with scope |
 
+## Quickstart
+
+Add the crates you need (`semanticant-value` reads numbers and dates; `semanticant-pack` loads the data that drives it):
+
+```toml
+[dependencies]
+semanticant-value = "0.1"
+semanticant-pack = "0.1"
+```
+
+Nothing is hard-coded to a language: the words come from a data **pack**. The packs live in this repository under `packs/` (they are not inside the crates), so clone it or copy the pack directory you need and open it by path. Then hand the rules to a parser:
+
+```rust
+use semanticant_pack::Pack;
+use semanticant_value::{CalendarRules, NumberRules, parse_dates, parse_numbers};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    # std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))?;
+    let numbers = NumberRules::from_pack(&Pack::open("packs/en/number-words")?, '.', &[','])?;
+    let calendar = CalendarRules::from_pack(&Pack::open("packs/en/calendar")?)?;
+    let text = "Meet me on March 3rd, 2026, bring twenty-one chairs.";
+
+    for n in parse_numbers(text, &numbers) {
+        // `n.value.value` is a `rust_decimal::Decimal`; `n.value.span` is the byte range in `text`.
+        println!("number {} at {}..{}", n.value.value, n.value.span.start(), n.value.span.end());
+    }
+    for d in parse_dates(text, &calendar) {
+        // Ambiguous dates return several readings; each carries the reasons for it.
+        for r in &d.readings {
+            println!("date {:?}-{:?}-{:?}, {} reason(s)", r.value.year, r.value.month, r.value.day, r.reasons.len());
+        }
+    }
+    Ok(())
+}
+```
+
+Next: `crates/semanticant-value/README.md` lists what `-value` reads and does not read, and `crates/semanticant-value/RULES.md` has the pack file formats and the stable reason ids. Units, quantities and times are `parse_quantities`, `convert` and `parse_times` in the same crate. Every result is a `Verdict` carrying its `Reason`s.
+
 Part of the field-library layer of the AnalysAnt family: these libraries are toolsets that AnalysAnt's lenses (and other projects, such as
 SageAnt) use as dependencies. The standing rule (CireSnave, 2026-11-18): if a project needs a tool that falls in this field, the tool is
 built here and used as a dependency by the project that needs it.
