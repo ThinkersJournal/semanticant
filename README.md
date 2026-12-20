@@ -28,12 +28,13 @@ Nothing is hard-coded to a language: the words come from a data **pack**. The pa
 
 ```rust
 use semanticant_pack::Pack;
+use std::path::Path;
 use semanticant_value::{CalendarRules, NumberRules, parse_dates, parse_numbers};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     # std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))?;
-    let numbers = NumberRules::from_pack(&Pack::open("packs/en/number-words")?, '.', &[','])?;
-    let calendar = CalendarRules::from_pack(&Pack::open("packs/en/calendar")?)?;
+    let numbers = NumberRules::from_pack(&Pack::open(Path::new("packs/en/number-words"))?, '.', &[','])?;
+    let calendar = CalendarRules::from_pack(&Pack::open(Path::new("packs/en/calendar"))?)?;
     let text = "Meet me on March 3rd, 2026, bring twenty-one chairs.";
 
     for n in parse_numbers(text, &numbers) {
