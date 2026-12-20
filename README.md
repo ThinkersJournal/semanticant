@@ -24,7 +24,7 @@ semanticant-value = "0.1"
 semanticant-pack = "0.1"
 ```
 
-Nothing is hard-coded to a language: the words come from a data **pack**. The packs live in this repository under `packs/` (they are not inside the crates), so clone it or copy the pack directory you need and open it by path. Then hand the rules to a parser:
+Nothing is hard-coded to a language: the words come from a data **pack**. The packs live in this repository under `packs/` (they are not inside the crates), so a program that depends only on the crates.io versions has no packs until you get them: `git clone https://github.com/ThinkersJournal/semanticant` (or download the `packs/` directory from it) and open the pack by its path on disk. Then hand the rules to a parser:
 
 ```rust
 use semanticant_pack::Pack;
@@ -50,6 +50,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 ```
+
+For that sentence the date parser reports 2026-03-03 (with "3rd" read as part of the date) and the number parser reports `21` from "twenty-one"; it also reports the `2026` inside the date, so a caller that wants only free-standing numbers drops numbers whose span lies inside a date span. Times such as "5 pm" come from `parse_times`, which the example does not call.  
 
 Next: `crates/semanticant-value/README.md` lists what `-value` reads and does not read, and `crates/semanticant-value/RULES.md` has the pack file formats and the stable reason ids. Units, quantities and times are `parse_quantities`, `convert` and `parse_times` in the same crate. Every result is a `Verdict` carrying its `Reason`s.
 
