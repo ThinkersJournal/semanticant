@@ -2,6 +2,10 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
+## 0.1.7 (allocated by pm-assist 2026-12-20; tests and docs only)
+
+- Tests and docs only: `tests/boundaries.rs` (15 tests) kills cargo-mutants survivors in `-value`; `docs/MUTATION-semanticant-value.md` records the run.
+
 ## 0.1.4
 
 - CI: the `deny` job's cargo-deny action is repinned to the composite action's fixed defaults (`--all-features`, the Docker action's argument order).

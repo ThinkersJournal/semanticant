@@ -13,8 +13,8 @@ publish = false
 unsafe_code = "forbid"
 
 [dev-dependencies]
-semanticant-pack = { version = "0.1.6", path = "../semanticant-pack" }
-semanticant-value = { version = "0.1.6", path = "../semanticant-value" }
+semanticant-pack = { version = "0.1.7", path = "../semanticant-pack" }
+semanticant-value = { version = "0.1.7", path = "../semanticant-value" }
 
 [[example]]
 name = "quickstart"
