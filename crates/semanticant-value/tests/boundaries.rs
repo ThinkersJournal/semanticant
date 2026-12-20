@@ -218,3 +218,20 @@ fn a_unit_word_must_be_below_twenty() {
     let ok = pack("number-words", &[("words.tsv", "nineteen\tunit\t19\n")]);
     assert!(NumberRules::from_pack(&ok, '.', &[',']).is_ok());
 }
+
+#[test]
+fn a_numeric_date_is_found_after_other_words() {
+    let (y, _, _, start, end) = one_date("on the 1/2/2026 ok");
+    assert_eq!(y, Some(2026));
+    assert_eq!((start, end), (7, 15));
+}
+
+#[test]
+fn a_scale_word_cannot_repeat_inside_one_number() {
+    let nr = NumberRules::from_pack(&open("number-words"), '.', &[',']).unwrap();
+    let vals: Vec<String> = parse_numbers("one thousand one thousand", &nr)
+        .iter()
+        .map(|v| v.value.value.to_string())
+        .collect();
+    assert!(!vals.contains(&"2000".to_string()), "{vals:?}");
+}
