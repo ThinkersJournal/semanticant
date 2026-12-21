@@ -22,12 +22,10 @@ Tests added: `crates/semanticant-value/tests/boundaries.rs` (15 tests).
 | numbers.rs:193:21 `i + 1` to `i * 1` in `j.max(i + 1)` | equivalent | `j > i` whenever a value was pushed, so the `max` is a defensive guard that never selects `i + 1`. |
 | numbers.rs:303:21 `+` to `-` / `*` in `total.checked_add(current)` | unreachable | Scales are at most u64::MAX and strictly decreasing, so `total + current` cannot overflow a u128; the `else` branch is dead. |
 
-## Timeouts (15 in iterate 2)
+## Timeouts
 
-A timeout counts as detected only when the baseline never hangs (here 1 s) and the mutant turns a loop counter into a non-advancing or diverging one.
+Baseline 1 s test; cargo-mutants auto-set a 20 s limit. All 19 timeouts of the 2026-12-20 rerun were repeated at `--timeout 120` (45 mutants matched the filter: 10 caught, 16 unviable, 19 timeouts). Every one still hung at 120 s, 120 times the baseline, so they are hangs and not slow tests; all 19 count as detected.
 
-- Loop counter, detected: dates.rs:275, 506, 539, 547 (two), 551; numbers.rs:130, 146, 168, 229, 314 (`k = end + 1` to `end * 1` stalls when `end == k`).
-- Constant-return, unconfirmed until a rerun with a longer timeout: dates.rs:225 `gate`, dates.rs:287 `date_at` (two).
-- Arithmetic in a trimming loop, unconfirmed: units.rs:239 `-` to `/`.
-
-Unconfirmed means a mutant may be slow rather than hanging; none is counted as killed in the summary above.
+- Loop counter or non-advancing index: dates.rs:275 (`+=` to `-=`, `*=`), 506, 539, 547, 551; numbers.rs:130, 146, 168, 229, 314 (`+` to `-` and `*`: `k = end + 1` stalls when `end == k`).
+- Constant return that stops the scan advancing: dates.rs:225 `gate` and dates.rs:287 `date_at` (two) with `Some((0, vec![]))` or `Some((1, vec![]))`.
+- Trimming loop: units.rs:239 `-` to `/`.
