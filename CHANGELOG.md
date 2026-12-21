@@ -2,7 +2,7 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
-## Unreleased
+## 0.1.8 - 2026-12-21 (allocated by pm-assist; docs only, not breaking)
 
 - Docs only: README Quickstart (Cargo.toml snippet, `parse_numbers`, `parse_dates`, loading a pack, where packs come from), checked as a doctest through `semanticant-examples`; the mutation record marks its two pending survivors as killed.
 
