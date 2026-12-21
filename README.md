@@ -57,7 +57,7 @@ For that sentence the date parser reports 2026-03-03 (with "3rd" read as part of
 
 ### Finding cues
 
-Negation, modality and hedge cues need three more crates (`semanticant-text` splits the text into tokens, `semanticant-cues` finds the cues, `semanticant-core` has the `LangTag`); the cue lists come from the `packs/en/cues` pack. A language tag is always required and never defaulted. The `en/cues` pack is small and self-authored: 11 negation cues (`not`, `no`, `never`, `without`, `denies`, `denied`, `absence of`, `free of`, `ruled out`, `is absent` and the phrase `no evidence of`; a cue can be several words), 5 modality cues (`may`, `might`, `could`, `must`, `should`) and 7 hedges (`possibly`, `probably`, `perhaps`, `suggests`, `appears to`, `seems`, `likely`); a word that is not in it, such as `cannot` or `certainly`, is not found. Add rows to `cues.tsv` (format: `crates/semanticant-cues/RULES.md`) to extend it. The pack path below is relative to the repository root, so run the program from there or use an absolute path.
+Negation, modality and hedge cues need three more crates (`semanticant-text` splits the text into tokens, `semanticant-cues` finds the cues, `semanticant-core` has the `LangTag`); the cue lists come from the `packs/en/cues` pack. A language tag is always required and never defaulted. The `en/cues` pack is small and self-authored: 11 negation cues (`not`, `no`, `never`, `without`, `denies`, `denied`, `absence of`, `free of`, `ruled out`, `is absent` and the phrase `no evidence of`; a cue can be several words), 5 modality cues (`may`, `might`, `could`, `must`, `should`) and 7 hedges (`possibly`, `probably`, `perhaps`, `suggests`, `appears to`, `seems`, `likely`); a word that is not in it, such as `cannot` or `certainly`, is not found. Add rows to `cues.tsv` (format: `crates/semanticant-cues/RULES.md`) to extend it. Each row of `cues.tsv` gives a cue its own direction and window: most cues are `forward` (the scope is the tokens after the cue, never including the cue), `ruled out` and `is absent` are `backward` (the tokens before it), and the window is the most tokens a scope can hold (3 to 5 in this pack). A scope also stops before a terminator word (`but`, `however`, `although`, `though`, `yet`, `except`, from `terminators.tsv`) or at the sentence end; it may include punctuation and may contain another cue. The pack path below is relative to the repository root, so run the program from there or use an absolute path.
 
 ```rust
 use semanticant_core::LangTag;
@@ -75,8 +75,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for v in find_cues(&tokens, &rules) {
         let cue = &v.value;
         let scope = cue.scope.map(|s| &text[s.start()..s.end()]).unwrap_or("-");
-        // Prints three lines, e.g. `Hedge cue="probably" scope="fine,"` (a scope is at most the cue's window of tokens (3 to 5 in this pack) and stops before a terminator word (`but`, `however`,
-        // `although`, `though`, `yet`, `except`) or at the sentence end; it may include punctuation, and may contain another cue); `v.reasons` says why.
+        // Prints three lines, one each for `not`, `probably` and `never`, e.g. `Hedge cue="probably" scope="fine,"`.
+        // `v.reasons` says why a scope ended where it did.
         println!("{:?} cue={:?} scope={:?}", cue.kind, &text[cue.span.start()..cue.span.end()], scope);
     }
     Ok(())
@@ -159,7 +159,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Reading a pack
 
-A pack is a directory with `pack.toml` and the data files it lists (format: `crates/semanticant-pack/README.md`). `Pack::open` verifies every file's SHA-256 before it hands out any bytes: `manifest()` has the name, kind, version, provenance and `files` (the `name` of each listed file, e.g. `units.tsv`; `packs/en/number-words` lists `words.tsv`), `file(name)` gives a listed file's bytes, `text(name)` the same as UTF-8, and `tsv(name)` the data rows of a tab-separated file as a `Vec<Vec<&str>>` (comment lines starting with `#` and blank lines are skipped). `Pack::from_parts(manifest, files)` (files: a `HashMap<String, Vec<u8>>` that must hold every file the manifest lists, so a pack with several files needs all of them; a missing file is an error too) builds a pack in memory with the same checks and returns an `Err` for a bad one, which is how you see what a damaged pack reports. This example needs only `semanticant-pack` in your `Cargo.toml`.
+A pack is a directory with `pack.toml` and the data files it lists (format: `crates/semanticant-pack/README.md`). `Pack::open` verifies every file's SHA-256 before it hands out any bytes: `manifest()` has the name, kind, version, provenance and `files` (the `name` of each listed file, e.g. `units.tsv`; `packs/en/number-words` lists `words.tsv`), `file(name)` gives a listed file's bytes as an `Option<&[u8]>` (`None` for an unlisted name), `text(name)` the same as UTF-8, and `tsv(name)` (an `Option`; use it on `.tsv` files) the data rows of a tab-separated file as a `Vec<Vec<&str>>` (comment lines starting with `#` and blank lines are skipped). `Pack::from_parts(manifest, files)` (files: a `HashMap<String, Vec<u8>>` that must hold every file the manifest lists, so a pack with several files needs all of them; a missing file is an error too, reported as `listed file is missing: <name>`) builds a pack in memory with the same checks and returns an `Err` for a bad one, which is how you see what a damaged pack reports. This example needs only `semanticant-pack` in your `Cargo.toml`.
 
 ```rust
 use semanticant_pack::Pack;
