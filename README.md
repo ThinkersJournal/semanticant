@@ -55,6 +55,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 For that sentence the date parser reports 2026-03-03 (with "3rd" read as part of the date) and the number parser reports `21` from "twenty-one"; it also reports the `2026` inside the date, so a caller that wants only free-standing numbers drops numbers whose span lies inside a date span. Times such as "5 pm" come from `parse_times`, which the example does not call.  
 
+### Quantities, units and times
+
+`parse_quantities(text, &numbers, &units)` finds a number (digits or words) followed by a unit and returns `Verdict<Found<Quantity>>`: `q.value.span` is the byte range and `q.value.value` is a `Quantity { value: Decimal, unit: String }` where `unit` is the unit id from the pack's `units.tsv` (`kg`, `cm`, `day`), not the text. Unit ids are not all base units: `convert(&quantity, "m", &units)` converts to another unit id of the same dimension (`Err(ConvertError)` for another dimension) and returns a `Verdict<Decimal>`. The base ids in `packs/en/units` are `m` (length), `kg` (mass), `s` (time), `l` (volume), `F` (temperature) and `B` (data). `parse_times(text, &calendar)` finds clock times (`5pm` is 17:00:00). Every `Verdict` has `.value` and `.reasons`; a `Reason` has `rule` (a stable id such as `value.quantity`), `span` and `note`. Dates such as `3 March 2027` are found by `parse_dates` too.
+
+```rust
+use semanticant_pack::Pack;
+use semanticant_value::{CalendarRules, NumberRules, UnitTable, convert, parse_quantities, parse_times};
+use std::path::Path;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    # std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))?;
+    let numbers = NumberRules::from_pack(&Pack::open(Path::new("packs/en/number-words"))?, '.', &[','])?;
+    let calendar = CalendarRules::from_pack(&Pack::open(Path::new("packs/en/calendar"))?)?;
+    let units = UnitTable::from_pack(&Pack::open(Path::new("packs/en/units"))?)?;
+    let text = "Meet at 5pm; the box is 30 cm wide and weighs twelve kilograms.";
+
+    for q in parse_quantities(text, &numbers, &units) {
+        let quantity = &q.value.value;
+        let base = if quantity.unit == "cm" { "m" } else { "kg" };
+        let converted = convert(quantity, base, &units)?;
+        // Prints `30 cm = 0.3 m` and `12 kg = 12 kg`; `q.reasons[0].rule` is "value.quantity".
+        println!("{} {} = {} {} ({})", quantity.value, quantity.unit, converted.value, base, q.reasons[0].rule);
+    }
+    for t in parse_times(text, &calendar) {
+        println!("{:02}:{:02}", t.value.value.hour, t.value.value.minute); // 17:00
+    }
+    Ok(())
+}
+```
+
 ### Finding cues
 
 Negation, modality and hedge cues need three more crates (`semanticant-text` splits the text into tokens, `semanticant-cues` finds the cues, `semanticant-core` has the `LangTag`); the cue lists come from the `packs/en/cues` pack. A language tag is always required and never defaulted. The `en/cues` pack is small and self-authored: 11 negation cues (`not`, `no`, `never`, `without`, `denies`, `denied`, `absence of`, `free of`, `ruled out`, `is absent` and the phrase `no evidence of`; a cue can be several words), 5 modality cues (`may`, `might`, `could`, `must`, `should`) and 7 hedges (`possibly`, `probably`, `perhaps`, `suggests`, `appears to`, `seems`, `likely`); a word that is not in it, such as `cannot` or `certainly`, is not found. Add rows to `cues.tsv` (format: `crates/semanticant-cues/RULES.md`) to extend it. Cues are matched case-insensitively and come back in the order they appear in the text. Each row of `cues.tsv` gives a cue its own direction and window (the exact numbers are in that file, e.g. `perhaps` 3, `no` 4, `suggests` 5; punctuation tokens count towards the window): most cues are `forward` (the scope is the tokens after the cue, never including the cue), `ruled out` and `is absent` are `backward` (the tokens before it), and the window is the most tokens a scope can hold (3 to 5 in this pack). A scope also stops before a terminator word (`but`, `however`, `although`, `though`, `yet`, `except`, from `terminators.tsv`) or at a sentence-end token (by default `.` `!` `?` `;` `。` `！` `？`, changeable with an `ends.tsv` in the pack), and the end token itself is left out, so `"be unwell."` gives the scope `be unwell`. Other punctuation, such as a comma, stays inside the scope (`fine,`), and a scope may contain another cue. `cue.scope` is `None` for a cue with no direction or an empty scope (e.g. a cue right before the sentence end). The pack path below is relative to the repository root, so run the program from there or use an absolute path.
