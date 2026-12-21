@@ -16,6 +16,8 @@ Comprehensive tool libraries covering the whole field of semantics and semantic 
 
 ## Quickstart
 
+In the examples below, a line that starts with `#` inside a code block (the `set_current_dir` line) only lets CI run the example from the repository root: drop it, and run your program from the repository root or give the pack path as an absolute path.
+
 Add the crates you need (`semanticant-value` reads numbers and dates; `semanticant-pack` loads the data that drives it):
 
 ```toml
@@ -83,7 +85,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Splitting sentences and folding case
 
-`semanticant-text` needs a `LangTag` for segmentation. Abbreviations come from the caller (no pack ships one): pass them without the trailing dot, so `Dr`, not `Dr.`. `fold` does full case folding (`ß` becomes `ss`) and takes no language.
+This needs `semanticant-text` and `semanticant-core` in your `Cargo.toml`. `semanticant-text` needs a `LangTag` for segmentation. Abbreviations come from the caller (no pack ships one): pass them without the trailing dot, so `Dr`, not `Dr.`. `fold` returns a `String` with full case folding (`ß` becomes `ss`) and takes no language. Sentence spans exclude the whitespace between sentences; the folded text keeps it.
 
 ```rust
 use semanticant_core::LangTag;
@@ -105,7 +107,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Reading a pack
 
-A pack is a directory with `pack.toml` and the data files it lists (format: `crates/semanticant-pack/README.md`). `Pack::open` verifies every file's SHA-256 before it hands out any bytes: `manifest()` has the name, version and provenance, `file(name)` gives a listed file's bytes, `text(name)` the same as UTF-8, and `tsv(name)` the data rows of a tab-separated file (comment lines starting with `#` and blank lines are skipped). `Pack::from_parts(manifest, files)` builds a pack in memory with the same checks, which is also how you see what a damaged pack reports.
+A pack is a directory with `pack.toml` and the data files it lists (format: `crates/semanticant-pack/README.md`). `Pack::open` verifies every file's SHA-256 before it hands out any bytes: `manifest()` has the name, version and provenance, `file(name)` gives a listed file's bytes, `text(name)` the same as UTF-8, and `tsv(name)` the data rows of a tab-separated file (comment lines starting with `#` and blank lines are skipped). `Pack::from_parts(manifest, files)` (files: a `HashMap<String, Vec<u8>>`) builds a pack in memory with the same checks and returns an `Err` for a bad one, which is how you see what a damaged pack reports. This example needs only `semanticant-pack` in your `Cargo.toml`.
 
 ```rust
 use semanticant_pack::Pack;
@@ -118,7 +120,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let m = pack.manifest();
     println!("{} {} ({})", m.name, m.version, m.provenance.licence);
     for row in pack.tsv("units.tsv").expect("listed file").iter().take(3) {
-        println!("{row:?}"); // the columns of one row
+        println!("{row:?}"); // units.tsv: surface, unit id, dimension, factor
     }
     // The same manifest with one byte of units.tsv changed is refused.
     let mut bytes = pack.file("units.tsv").expect("listed file").to_vec();
