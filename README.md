@@ -57,7 +57,7 @@ For that sentence the date parser reports 2026-03-03 (with "3rd" read as part of
 
 ### Finding cues
 
-Negation, modality and hedge cues need three more crates (`semanticant-text` splits the text into tokens, `semanticant-cues` finds the cues, `semanticant-core` has the `LangTag`); the cue lists come from the `packs/en/cues` pack. A language tag is always required and never defaulted. The pack path below is relative to the repository root, so run the program from there or use an absolute path.
+Negation, modality and hedge cues need three more crates (`semanticant-text` splits the text into tokens, `semanticant-cues` finds the cues, `semanticant-core` has the `LangTag`); the cue lists come from the `packs/en/cues` pack. A language tag is always required and never defaulted. The `en/cues` pack is small and self-authored: 11 negation cues (`not`, `no`, `never`, `without`, `denies`, ...), 5 modality cues (`may`, `might`, `could`, `must`, `should`) and 7 hedges (`possibly`, `probably`, `perhaps`, `suggests`, `seems`, `likely`, ...); a word that is not in it, such as `cannot` or `certainly`, is not found. Add rows to `cues.tsv` (format: `crates/semanticant-cues/RULES.md`) to extend it. The pack path below is relative to the repository root, so run the program from there or use an absolute path.
 
 ```rust
 use semanticant_core::LangTag;
@@ -159,7 +159,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Reading a pack
 
-A pack is a directory with `pack.toml` and the data files it lists (format: `crates/semanticant-pack/README.md`). `Pack::open` verifies every file's SHA-256 before it hands out any bytes: `manifest()` has the name, version and provenance, `file(name)` gives a listed file's bytes, `text(name)` the same as UTF-8, and `tsv(name)` the data rows of a tab-separated file (comment lines starting with `#` and blank lines are skipped). `Pack::from_parts(manifest, files)` (files: a `HashMap<String, Vec<u8>>`) builds a pack in memory with the same checks and returns an `Err` for a bad one, which is how you see what a damaged pack reports. This example needs only `semanticant-pack` in your `Cargo.toml`.
+A pack is a directory with `pack.toml` and the data files it lists (format: `crates/semanticant-pack/README.md`). `Pack::open` verifies every file's SHA-256 before it hands out any bytes: `manifest()` has the name, version and provenance, `file(name)` gives a listed file's bytes, `text(name)` the same as UTF-8, and `tsv(name)` the data rows of a tab-separated file as a `Vec<Vec<&str>>` (comment lines starting with `#` and blank lines are skipped). `Pack::from_parts(manifest, files)` (files: a `HashMap<String, Vec<u8>>` that must hold every file the manifest lists, so a pack with several files needs all of them; a missing file is an error too) builds a pack in memory with the same checks and returns an `Err` for a bad one, which is how you see what a damaged pack reports. This example needs only `semanticant-pack` in your `Cargo.toml`.
 
 ```rust
 use semanticant_pack::Pack;
@@ -174,7 +174,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for row in pack.tsv("units.tsv").expect("listed file").iter().take(3) {
         println!("{row:?}"); // units.tsv: surface, unit id, dimension, factor
     }
-    // The same manifest with one byte of units.tsv changed is refused.
+    // The same manifest with one byte of units.tsv changed is refused (units has one file; the other packs list several, e.g. en/calendar has months.tsv, ordinals.tsv and meridiem.tsv).
     let mut bytes = pack.file("units.tsv").expect("listed file").to_vec();
     bytes[0] ^= 1;
     let damaged = Pack::from_parts(m.clone(), HashMap::from([("units.tsv".to_string(), bytes)]));
