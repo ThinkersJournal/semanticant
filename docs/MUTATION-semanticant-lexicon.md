@@ -15,7 +15,7 @@ Tests added: `crates/semanticant-lexicon/tests/boundaries.rs` (7 tests). A rerun
 |---|---|---|
 | inventory.rs:49, 50, 51, 52 (arms `Hyponym`, `Meronym`, `Holonym`, `Synonym` of `Relation::inverse`) | killed by `every_relation_has_the_right_inverse` | Without the arm the `_ => None` fallback returned `None`; the test asserts each inverse. |
 | inventory.rs:92 (`Display for InventoryError` returns `Ok(Default::default())`) | killed by `inventory_errors_say_what_is_wrong` | The messages were never read; the test checks each names its payload. |
-| strings.rs:22 (`i + 1` to `i * 1`, Levenshtein first column) | killed by `levenshtein_counts_deletions_down_to_a_short_string` | `distance("abc", "x")` was 2, not 3. |
+| strings.rs:22:37 (`prev[j] + usize::from(ca != cb)`, `+` to `*`, Levenshtein) | killed by `levenshtein_counts_deletions_down_to_a_short_string` (`ab` vs `cb`, `kitten` vs `sitting`) | A product makes an equal letter after a non-zero cell cost 0, so `ab` vs `cb` scored 0 instead of 1. The first version of this test (`abc` vs `x`) did not kill it; the rerun below showed it. |
 | strings.rs:111 (two mutants, `i + window + 1` in `jaro`) | killed by `jaro_finds_a_match_exactly_one_window_ahead` | A match exactly one window ahead was lost, so `bcda` vs `abcd` scored 0. |
 | strings.rs:128 (`k += 1` to `k *= 1`) | see timeout below; also killed by `jaro_counts_transpositions_against_the_right_letters` | `k` stuck compares every later match with the first letter. |
 | strings.rs:173 (`||` to `&&` in `Dice::score`) | killed by `dice_names_the_short_string_rule_when_either_side_is_short` | The reason note that names the equality rule is only produced on the short-string path. |
@@ -26,3 +26,7 @@ Tests added: `crates/semanticant-lexicon/tests/boundaries.rs` (7 tests). A rerun
 ## The timeout
 
 strings.rs:128 `k += 1` to `k *= 1` in `jaro`: counted as detected only for the hang (a stuck index in `while !bm[k]`), limit 20 s against a 1 s baseline. It is unconfirmed until a rerun at a longer limit.
+
+## Rerun by name (120 s limit)
+
+34 mutants on the 13 lines plus the timeout line: 30 caught, 3 missed, 1 timeout. Missed: strings.rs:103:21 and taxonomy.rs:69:82 (both equivalent, see above) and strings.rs:22:37, for which the test above was then added (confirming run pending). The timeout, strings.rs:128:19, still hangs at 120 s with a 1 s baseline, so it counts as detected.

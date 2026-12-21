@@ -39,6 +39,9 @@ fn levenshtein_counts_deletions_down_to_a_short_string() {
     assert_eq!(Levenshtein::distance("abc", "x"), 3);
     assert_eq!(Levenshtein::distance("abcd", "x"), 4);
     assert_eq!(Levenshtein::distance("x", "abc"), 3);
+    // an equal letter after a non-zero row costs nothing; a product in place of the sum would score 0
+    assert_eq!(Levenshtein::distance("ab", "cb"), 1);
+    assert_eq!(Levenshtein::distance("kitten", "sitting"), 3);
 }
 
 #[test]
