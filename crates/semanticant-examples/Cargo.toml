@@ -15,6 +15,9 @@ unsafe_code = "forbid"
 [dev-dependencies]
 semanticant-pack = { version = "0.1.8", path = "../semanticant-pack" }
 semanticant-value = { version = "0.1.8", path = "../semanticant-value" }
+semanticant-cues = { version = "0.1.8", path = "../semanticant-cues" }
+semanticant-text = { version = "0.1.8", path = "../semanticant-text" }
+semanticant-core = { version = "0.1.8", path = "../semanticant-core" }
 
 [[example]]
 name = "quickstart"

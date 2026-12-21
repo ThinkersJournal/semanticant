@@ -4,7 +4,7 @@ One version for the whole project. Pre-1.0: a breaking change bumps the second n
 
 ## Unreleased
 
-- Tests only: `tests/api.rs` in `-core`, `-text`, `-pack` and `-cues` pins every public item by name (error paths first); no library code change.
+- Tests only: `tests/api.rs` in `-core`, `-text`, `-pack` and `-cues` pins every public item by name (error paths first); no library code change. README: crate table links each crate's README; a doctested cues example (`-text`, `-cues`, `-core`, `-pack`).
 
 ## 0.1.8 - 2026-12-21 (allocated by pm-assist; docs only, not breaking)
 

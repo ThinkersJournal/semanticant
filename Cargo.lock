@@ -390,7 +390,10 @@ dependencies = [
 name = "semanticant-examples"
 version = "0.1.8"
 dependencies = [
+ "semanticant-core",
+ "semanticant-cues",
  "semanticant-pack",
+ "semanticant-text",
  "semanticant-value",
 ]
 

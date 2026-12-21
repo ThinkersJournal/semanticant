@@ -7,12 +7,12 @@ Comprehensive tool libraries covering the whole field of semantics and semantic 
 
 | Crate | Does |
 |---|---|
-| `semanticant-core` | `Reason`, `Verdict`, `Span`, `LangTag`, `Provenance`, pack manifest types |
-| `semanticant-text` | normalisation, case folding, tokens, sentences |
-| `semanticant-pack` | loader for versioned, checksummed data packs |
-| `semanticant-lexicon` | sense inventories; string, token-set, taxonomy and embedding-based similarity |
-| `semanticant-value` | numbers, quantities and units, dates, times |
-| `semanticant-cues` | negation, modality and hedge cues with scope |
+| [`semanticant-core`](crates/semanticant-core/README.md) | `Reason`, `Verdict`, `Span`, `LangTag`, `Provenance`, pack manifest types |
+| [`semanticant-text`](crates/semanticant-text/README.md) | normalisation, case folding, tokens, sentences |
+| [`semanticant-pack`](crates/semanticant-pack/README.md) | loader for versioned, checksummed data packs |
+| [`semanticant-lexicon`](crates/semanticant-lexicon/README.md) | sense inventories; string, token-set, taxonomy and embedding-based similarity |
+| [`semanticant-value`](crates/semanticant-value/README.md) | numbers, quantities and units, dates, times |
+| [`semanticant-cues`](crates/semanticant-cues/README.md) | negation, modality and hedge cues with scope |
 
 ## Quickstart
 
@@ -52,6 +52,33 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 For that sentence the date parser reports 2026-03-03 (with "3rd" read as part of the date) and the number parser reports `21` from "twenty-one"; it also reports the `2026` inside the date, so a caller that wants only free-standing numbers drops numbers whose span lies inside a date span. Times such as "5 pm" come from `parse_times`, which the example does not call.  
+
+### Finding cues
+
+Negation, modality and hedge cues need three more crates (`semanticant-text` splits the text into tokens, `semanticant-cues` finds the cues, `semanticant-core` has the `LangTag`); the cue lists come from the `packs/en/cues` pack. A language tag is always required and never defaulted.
+
+```rust
+use semanticant_core::LangTag;
+use semanticant_cues::{CueRules, find_cues};
+use semanticant_pack::Pack;
+use semanticant_text::{Segmenter, UaxSegmenter};
+use std::path::Path;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    # std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))?;
+    let text = "I do not think this is probably fine, but it never failed.";
+    let lang = LangTag::parse("en")?;
+    let rules = CueRules::from_pack(&Pack::open(Path::new("packs/en/cues"))?)?;
+    let tokens = UaxSegmenter::default().tokens(text, &lang);
+    for v in find_cues(&tokens, &rules) {
+        let cue = &v.value;
+        let scope = cue.scope.map(|s| &text[s.start()..s.end()]).unwrap_or("-");
+        // Prints e.g. `Negation cue="not" scope="think this is probably"`; `v.reasons` says why.
+        println!("{:?} cue={:?} scope={:?}", cue.kind, &text[cue.span.start()..cue.span.end()], scope);
+    }
+    Ok(())
+}
+```
 
 Next: `crates/semanticant-value/README.md` lists what `-value` reads and does not read, and `crates/semanticant-value/RULES.md` has the pack file formats and the stable reason ids. Units, quantities and times are `parse_quantities`, `convert` and `parse_times` in the same crate. Every result is a `Verdict` carrying its `Reason`s.
 
