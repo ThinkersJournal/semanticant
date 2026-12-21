@@ -2,6 +2,10 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
+## Unreleased
+
+- Docs only: README Quickstart (Cargo.toml snippet, `parse_numbers`, `parse_dates`, loading a pack, where packs come from), checked as a doctest through `semanticant-examples`; the mutation record marks its two pending survivors as killed.
+
 ## 0.1.7 (allocated by pm-assist 2026-12-20; tests and docs only)
 
 - Tests and docs only: `tests/boundaries.rs` (15 tests) kills cargo-mutants survivors in `-value`; `docs/MUTATION-semanticant-value.md` records the run.
