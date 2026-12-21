@@ -55,7 +55,7 @@ For that sentence the date parser reports 2026-03-03 (with "3rd" read as part of
 
 ### Finding cues
 
-Negation, modality and hedge cues need three more crates (`semanticant-text` splits the text into tokens, `semanticant-cues` finds the cues, `semanticant-core` has the `LangTag`); the cue lists come from the `packs/en/cues` pack. A language tag is always required and never defaulted.
+Negation, modality and hedge cues need three more crates (`semanticant-text` splits the text into tokens, `semanticant-cues` finds the cues, `semanticant-core` has the `LangTag`); the cue lists come from the `packs/en/cues` pack. A language tag is always required and never defaulted. The pack path below is relative to the repository root, so run the program from there or use an absolute path.
 
 ```rust
 use semanticant_core::LangTag;
@@ -73,9 +73,59 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for v in find_cues(&tokens, &rules) {
         let cue = &v.value;
         let scope = cue.scope.map(|s| &text[s.start()..s.end()]).unwrap_or("-");
-        // Prints e.g. `Negation cue="not" scope="think this is probably"`; `v.reasons` says why.
+        // Prints three lines, e.g. `Hedge cue="probably" scope="fine,"` (a scope runs up to a terminator word or the
+        // sentence end, and may include punctuation); `v.reasons` says why.
         println!("{:?} cue={:?} scope={:?}", cue.kind, &text[cue.span.start()..cue.span.end()], scope);
     }
+    Ok(())
+}
+```
+
+### Splitting sentences and folding case
+
+`semanticant-text` needs a `LangTag` for segmentation. Abbreviations come from the caller (no pack ships one): pass them without the trailing dot, so `Dr`, not `Dr.`. `fold` does full case folding (`ß` becomes `ss`) and takes no language.
+
+```rust
+use semanticant_core::LangTag;
+use semanticant_text::{AbbreviationSet, FoldRules, Segmenter, UaxSegmenter, fold};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let text = "Dr. Smith met Mr. Jones.  He said STRASSE is spelled Straße!";
+    let lang = LangTag::parse("en")?;
+    let segmenter = UaxSegmenter::with_abbreviations(AbbreviationSet::from_entries(["Dr", "Mr"]));
+    for s in segmenter.sentences(text, &lang) {
+        // Each sentence is a `Verdict<Span>`: the span is `s.value`, the reasons say why it ended there.
+        println!("{:?}", &text[s.value.start()..s.value.end()]);
+    }
+    let rules = FoldRules::new();
+    assert_eq!(fold("STRASSE", &rules), fold("Straße", &rules));
+    Ok(())
+}
+```
+
+### Reading a pack
+
+A pack is a directory with `pack.toml` and the data files it lists (format: `crates/semanticant-pack/README.md`). `Pack::open` verifies every file's SHA-256 before it hands out any bytes: `manifest()` has the name, version and provenance, `file(name)` gives a listed file's bytes, `text(name)` the same as UTF-8, and `tsv(name)` the data rows of a tab-separated file (comment lines starting with `#` and blank lines are skipped). `Pack::from_parts(manifest, files)` builds a pack in memory with the same checks, which is also how you see what a damaged pack reports.
+
+```rust
+use semanticant_pack::Pack;
+use std::collections::HashMap;
+use std::path::Path;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    # std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))?;
+    let pack = Pack::open(Path::new("packs/en/units"))?;
+    let m = pack.manifest();
+    println!("{} {} ({})", m.name, m.version, m.provenance.licence);
+    for row in pack.tsv("units.tsv").expect("listed file").iter().take(3) {
+        println!("{row:?}"); // the columns of one row
+    }
+    // The same manifest with one byte of units.tsv changed is refused.
+    let mut bytes = pack.file("units.tsv").expect("listed file").to_vec();
+    bytes[0] ^= 1;
+    let damaged = Pack::from_parts(m.clone(), HashMap::from([("units.tsv".to_string(), bytes)]));
+    // Prints: checksum mismatch for units.tsv: manifest says <sha256>, file is <sha256>
+    println!("{}", damaged.err().expect("a changed file is refused"));
     Ok(())
 }
 ```

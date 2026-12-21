@@ -23,3 +23,5 @@ sha256 = "<64 lowercase hex>"
 ```
 
 Licence: MIT OR Apache-2.0.
+
+Worked, tested example: ["Reading a pack" in the repository README](https://github.com/ThinkersJournal/semanticant#readme) (it runs as a doctest in CI).
