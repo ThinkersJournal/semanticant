@@ -105,6 +105,58 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+### Comparing strings and looking up senses
+
+`semanticant-lexicon` needs `semanticant-lexicon`, `semanticant-pack` and `semanticant-core` in your `Cargo.toml`. String measures are plain values: `Levenshtein.score(a, b)` (also `JaroWinkler`, `Dice`, `DamerauLevenshtein`) returns a `Verdict<f64>`, a score in `[0, 1]` in `.value` with the reasons in `.reasons`. A sense inventory is read from a `kind = "lexicon"` pack (formats: `crates/semanticant-lexicon/RULES.md`); no lexicon pack ships in `packs/`, so the example builds one in memory with `Pack::from_parts` (`sha256_hex` computes the checksums the manifest needs). In `relations.tsv`, `dog<TAB>hypernym<TAB>animal` reads "animal is a hypernym of dog" (dog is a kind of animal), and the inverse `hyponym` row is added for you. `SenseId` is opaque; use `lemmas` and `gloss` to read a sense.
+
+```rust
+use semanticant_core::pack::{FileEntry, Manifest, SCHEMA_VERSION, Sha256Hex};
+use semanticant_core::{LangTag, Provenance};
+use semanticant_lexicon::{InMemoryInventory, JaroWinkler, Levenshtein, Measure, Relation, SenseInventory};
+use semanticant_pack::{Pack, sha256_hex};
+use std::collections::HashMap;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let senses = "animal\ten\tanimal\ta living creature\ndog\ten\tdog|domestic dog\t\ncat\ten\tcat\t\n";
+    let relations = "dog\thypernym\tanimal\ncat\thypernym\tanimal\n";
+    let en = LangTag::parse("en")?;
+    let files = [("senses.tsv", senses), ("relations.tsv", relations)];
+    let manifest = Manifest {
+        name: "animals".into(),
+        version: "1".into(),
+        kind: "lexicon".into(),
+        schema: SCHEMA_VERSION,
+        lang: Some(en.clone()),
+        provenance: Provenance {
+            source: "written for this example".into(),
+            licence: "MIT OR Apache-2.0".into(),
+            credit: "SemanticAnt authors".into(),
+            url: None,
+            retrieved: None,
+        },
+        files: files
+            .iter()
+            .map(|(name, text)| {
+                Ok(FileEntry { name: (*name).into(), sha256: Sha256Hex::parse(&sha256_hex(text.as_bytes()))? })
+            })
+            .collect::<Result<_, semanticant_core::CoreError>>()?,
+    };
+    let data: HashMap<String, Vec<u8>> =
+        files.iter().map(|(name, text)| ((*name).to_string(), text.as_bytes().to_vec())).collect();
+    let inventory = InMemoryInventory::from_pack(&Pack::from_parts(manifest, data)?)?;
+
+    let dog = inventory.senses("dog", &en)[0];
+    println!("{:?}", inventory.lemmas(dog)); // ["dog", "domestic dog"]
+    for parent in inventory.relations(dog, &Relation::Hypernym) {
+        println!("kind of {:?}", inventory.lemmas(parent)); // kind of ["animal"]
+    }
+    for v in [Levenshtein.score("kitten", "sitting"), JaroWinkler.score("kitten", "sitting")] {
+        println!("{:.3} {}", v.value, v.reasons[0].note);
+    }
+    Ok(())
+}
+```
+
 ### Reading a pack
 
 A pack is a directory with `pack.toml` and the data files it lists (format: `crates/semanticant-pack/README.md`). `Pack::open` verifies every file's SHA-256 before it hands out any bytes: `manifest()` has the name, version and provenance, `file(name)` gives a listed file's bytes, `text(name)` the same as UTF-8, and `tsv(name)` the data rows of a tab-separated file (comment lines starting with `#` and blank lines are skipped). `Pack::from_parts(manifest, files)` (files: a `HashMap<String, Vec<u8>>`) builds a pack in memory with the same checks and returns an `Err` for a bad one, which is how you see what a damaged pack reports. This example needs only `semanticant-pack` in your `Cargo.toml`.

@@ -392,6 +392,7 @@ version = "0.1.8"
 dependencies = [
  "semanticant-core",
  "semanticant-cues",
+ "semanticant-lexicon",
  "semanticant-pack",
  "semanticant-text",
  "semanticant-value",
