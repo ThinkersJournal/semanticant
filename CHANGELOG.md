@@ -2,7 +2,7 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
-## Unreleased
+## 0.1.9 - 2026-12-23 (allocated by pm-assist; tests and docs only, not breaking)
 
 - Tests only: `tests/api.rs` in `-core`, `-text`, `-pack` and `-cues` pins every public item by name (error paths first); no library code change. README: crate table links each crate's README; a doctested cues example (`-text`, `-cues`, `-core`, `-pack`).
 - Tests and docs only: `semanticant-lexicon/tests/boundaries.rs` (7 tests) kills cargo-mutants survivors; `docs/MUTATION-semanticant-lexicon.md` records the run.
