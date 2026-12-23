@@ -8,3 +8,5 @@ case folding, word tokenisation and sentence segmentation. Every span is a byte 
 * The `Segmenter` trait lets another segmenter (for example an ICU-based one for CJK/Thai) be dropped in.
 
 Rule ids are in `RULES.md`. Licence: MIT OR Apache-2.0.
+
+Worked, tested example: ["Splitting sentences and folding case" in the repository README](https://github.com/ThinkersJournal/semanticant#readme) (it runs as a doctest in CI).

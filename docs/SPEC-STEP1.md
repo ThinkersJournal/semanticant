@@ -3,6 +3,8 @@
 Expands `SPEC-SEED-2026-11-18.md`. Marks: **[said]** CireSnave, **[PM]** PM seed, **[lane]** this lane's proposal, **[unverified]** not checked.
 Section 9 lists exactly what was and was not read. Nothing here is built.
 
+> **Design sketch, not the shipped API.** The signatures below are the 2026-11-18 proposal; they differ from what shipped (for example `fold(text, &FoldRules)` takes no language, and `Span` has private fields with `start()` and `end()`). Use the README examples and the rustdoc for the real API.
+
 ## 1. Scope and non-goals
 In scope (seed section 2, unchanged): lexical semantics, propositional and compositional meaning, sentence-level entailment/contradiction/presupposition,
 similarity and relatedness. Step 1 builds only the four foundation tools of section 3.

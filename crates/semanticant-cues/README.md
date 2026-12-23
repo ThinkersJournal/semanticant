@@ -10,3 +10,5 @@ it does not know syntax, so "no cough or fever" scopes both (as intended) and "n
 evaluated against an annotated corpus (BioScope, NegEx test sets); treat the windows as defaults to tune.
 
 Format and reason ids: `RULES.md`. Licence: MIT OR Apache-2.0.
+
+Worked, tested example: ["Finding cues" in the repository README](https://github.com/ThinkersJournal/semanticant#readme) (it runs as a doctest in CI).

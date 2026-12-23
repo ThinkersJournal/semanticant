@@ -9,3 +9,5 @@ Part of [SemanticAnt](https://github.com/ThinkersJournal/semanticant).
 * Scores are in `[0, 1]` (Resnik is in raw IC units; see its docs) and carry the reasons for them.
 
 Standard library plus `semanticant-core` and `semanticant-pack`. Licence: MIT OR Apache-2.0.
+
+Worked, tested example: ["Comparing strings and looking up senses" in the repository README](https://github.com/ThinkersJournal/semanticant#readme) (it runs as a doctest in CI).
