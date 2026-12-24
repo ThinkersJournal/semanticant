@@ -2,6 +2,10 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
+## Unreleased
+
+- Tests and docs only: three tests that kill cargo-mutants survivors in `-core`, `-cues` and `-lexicon`; `docs/MUTATION-semanticant-{core,text,cues,pack}.md` record the runs and `-lexicon` is updated. No library code change.
+
 ## 0.1.9 - 2026-12-23 (allocated by pm-assist; tests and docs only, not breaking)
 
 - Tests only: `tests/api.rs` in `-core`, `-text`, `-pack` and `-cues` pins every public item by name (error paths first); no library code change. README: crate table links each crate's README; a doctested cues example (`-text`, `-cues`, `-core`, `-pack`).

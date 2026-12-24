@@ -454,6 +454,24 @@ fn a_pseudo_phrase_starting_before_the_cue_suppresses_it() {
 }
 
 #[test]
+fn a_pseudo_phrase_shorter_than_the_cue_does_not_suppress_it() {
+    // The pseudo phrase must wholly contain the cue: "no" at the start covers only the first word of "no evidence".
+    let rules = CueRules::new()
+        .with_cue("no evidence", CueKind::Negation, Direction::Forward, 4, 1.0)
+        .with_pseudo("no");
+    let t = "no evidence of harm";
+    let r = cues(t, &rules);
+    assert_eq!(r.len(), 1);
+    assert_eq!(r[0].value.span.slice(t), Some("no evidence"));
+    assert!(!r[0].value.suppressed);
+    assert_eq!(
+        r[0].reasons.len(),
+        2,
+        "the match and the scope; no pseudo reason"
+    );
+}
+
+#[test]
 fn a_pseudo_phrase_is_case_insensitive() {
     let rules = CueRules::new()
         .with_cue("no", CueKind::Negation, Direction::Forward, 4, 1.0)
@@ -724,4 +742,20 @@ fn a_found_cue_has_the_documented_fields() {
     assert_eq!(c.strength, 0.7);
     assert!(!c.suppressed);
     assert_eq!(rules_of(&r[0]), vec!["cues.cue.match", "cues.scope.window"]);
+}
+
+#[test]
+fn cue_errors_display_names_their_payload() {
+    assert_eq!(
+        CueError::WrongKind("units".to_string()).to_string(),
+        "pack kind is \"units\", want \"cues\""
+    );
+    assert_eq!(
+        CueError::MissingFile("cues.tsv").to_string(),
+        "pack does not list cues.tsv"
+    );
+    assert_eq!(
+        CueError::BadRow("cues.tsv", 2, "want 5 columns").to_string(),
+        "cues.tsv: data row 2: want 5 columns"
+    );
 }
