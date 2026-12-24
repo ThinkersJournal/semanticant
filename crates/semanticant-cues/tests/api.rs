@@ -306,8 +306,14 @@ fn the_scope_reason_carries_the_scope_span() {
     let t = "never go but stay";
     let r = cues(t, &rules);
     let scope = r[0].value.scope.unwrap();
-    assert_eq!(r[0].reasons[1].span, Some(scope));
-    assert_eq!(r[0].reasons[0].span, Some(r[0].value.span));
+    assert_eq!(
+        r[0].reasons[1].span,
+        Some(semanticant_core::ByteRange::from(scope))
+    );
+    assert_eq!(
+        r[0].reasons[0].span,
+        Some(semanticant_core::ByteRange::from(r[0].value.span))
+    );
 }
 
 #[test]
@@ -434,7 +440,8 @@ fn a_pseudo_cue_suppresses_but_keeps_the_scope_and_the_reasons_in_order() {
             "cues.scope.sentence_end"
         ]
     );
-    assert_eq!(r[0].reasons[1].span.unwrap().slice(t), Some("no increase"));
+    let b = r[0].reasons[1].span.unwrap();
+    assert_eq!(t.get(b.start()..b.end()), Some("no increase"));
 }
 
 #[test]
@@ -448,7 +455,10 @@ fn a_pseudo_phrase_starting_before_the_cue_suppresses_it() {
     assert!(r[0].value.suppressed);
     assert_eq!(r[0].value.span.slice(t), Some("no"));
     assert_eq!(
-        r[0].reasons[1].span.unwrap().slice(t),
+        {
+            let b = r[0].reasons[1].span.unwrap();
+            t.get(b.start()..b.end())
+        },
         Some("sign of no change")
     );
 }

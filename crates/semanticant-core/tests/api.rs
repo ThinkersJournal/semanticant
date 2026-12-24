@@ -688,7 +688,7 @@ fn reason_new_has_no_span_and_owns_note() {
 #[test]
 fn reason_at_records_span() {
     let r = Reason::at("a.b", sp(3, 7), "note");
-    assert_eq!(r.span, Some(sp(3, 7)));
+    assert_eq!(r.span, Some(ByteRange::from(sp(3, 7))));
     assert_eq!(r.rule, "a.b");
     assert_eq!(r.note, "note");
     assert_ne!(r, Reason::new("a.b", "note"));
