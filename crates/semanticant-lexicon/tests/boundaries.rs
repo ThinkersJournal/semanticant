@@ -42,6 +42,9 @@ fn levenshtein_counts_deletions_down_to_a_short_string() {
     // an equal letter after a non-zero row costs nothing; a product in place of the sum would score 0
     assert_eq!(Levenshtein::distance("ab", "cb"), 1);
     assert_eq!(Levenshtein::distance("kitten", "sitting"), 3);
+    // a deletion in the middle needs the cell above, not the diagonal one
+    assert_eq!(Levenshtein::distance("abc", "ac"), 1);
+    assert_eq!(Levenshtein::distance("sitting", "kitten"), 3);
 }
 
 #[test]

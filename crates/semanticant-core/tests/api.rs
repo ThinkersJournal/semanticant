@@ -210,6 +210,7 @@ fn provenance_malformed_licences_carry_input_text() {
         "MIT Apache-2.0",
         "M!T",
         "()",
+        "(MIT OR () Apache-2.0)",
         "(MIT OR)",
         "MIT OR (",
         "MIT()",
