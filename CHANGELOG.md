@@ -2,7 +2,7 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
-## Unreleased
+## 0.1.10 - 2026-12-24 (allocated by pm-assist; tests and docs only, not breaking)
 
 - Tests and docs only: three tests that kill cargo-mutants survivors in `-core`, `-cues` and `-lexicon`; `docs/MUTATION-semanticant-{core,text,cues,pack}.md` record the runs and `-lexicon` is updated. No library code change.
 

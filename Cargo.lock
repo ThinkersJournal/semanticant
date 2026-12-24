@@ -375,11 +375,11 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "semanticant-core"
-version = "0.1.9"
+version = "0.1.10"
 
 [[package]]
 name = "semanticant-cues"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "semanticant-core",
  "semanticant-pack",
@@ -388,7 +388,7 @@ dependencies = [
 
 [[package]]
 name = "semanticant-examples"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "semanticant-core",
  "semanticant-cues",
@@ -400,7 +400,7 @@ dependencies = [
 
 [[package]]
 name = "semanticant-lexicon"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "semanticant-core",
  "semanticant-pack",
@@ -408,7 +408,7 @@ dependencies = [
 
 [[package]]
 name = "semanticant-pack"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "semanticant-core",
  "sha2",
@@ -417,7 +417,7 @@ dependencies = [
 
 [[package]]
 name = "semanticant-text"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "semanticant-core",
  "unicode-normalization",
@@ -426,7 +426,7 @@ dependencies = [
 
 [[package]]
 name = "semanticant-value"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "jiff",
  "rust_decimal",
