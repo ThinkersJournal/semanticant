@@ -25,3 +25,5 @@ Test names come from the failing-test lines in the per-mutant logs.
 ## Unviable
 
 7 mutants did not compile in the first run (`Default::default()` for types without `Default`). They are not counted as caught.
+
+The `*=` and `-=` timeout reruns ran on the `kill-tests` branch, whose tests are those merged as `d632192` (#12, 0.1.10). `git diff 2a14c6d d632192 -- 'crates/*/src'` is empty, so the mutated sources are identical at `2a14c6d`, `0547c2f` and `d632192`.

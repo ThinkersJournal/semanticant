@@ -30,3 +30,5 @@ strings.rs:128 `k += 1` to `k *= 1` in `jaro`: counted as detected only for the 
 ## Rerun by name (120 s limit)
 
 34 mutants on the 13 lines plus the timeout line: 30 caught, 3 missed, 1 timeout. Missed: strings.rs:103:21 and taxonomy.rs:69:82 (both equivalent, see above) and strings.rs:22:37, for which the test above was then added. A confirming run of `strings.rs:(22:37|128):` at 120 s kept strings.rs:22:37 missed (the first two test versions, see the table); the third version fails under a hand-applied copy of the mutant and kills both mutants of strings.rs:22:37 in a single cargo-mutants rerun (2 of 2 caught). The timeout, strings.rs:128:19, still hangs at 120 s with a 1 s baseline, so it counts as detected.
+
+The single reruns of `strings.rs:22:37` and `strings.rs:128` ran on the `kill-tests` branch, whose tests are those merged as `d632192` (#12, 0.1.10). `git diff 2a14c6d d632192 -- 'crates/*/src'` is empty, so the mutated sources are identical at `2a14c6d`, `0547c2f` and `d632192`.
