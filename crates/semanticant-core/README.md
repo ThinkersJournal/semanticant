@@ -42,6 +42,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert_eq!(v.reasons[0].rule, "text.sentence.abbreviation");
     // Reason::at takes a Span (or a ByteRange); the stored span is a ByteRange.
     assert_eq!(v.reasons[0].span, Some(ByteRange::from(abbr)));
+    // To quote the text a reason is about, take the ByteRange and use str::get (ByteRange has no slice).
+    let b = v.reasons[0].span.unwrap();
+    assert_eq!(text.get(b.start()..b.end()), Some("Dr."));
     Ok(())
 }
 ```
@@ -94,7 +97,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 - `Span`: byte offsets, half-open, `start <= end`. Always slice with `Span::slice`, which never panics.
 - `LangTag`: BCP 47 shaped, canonical case (language lower, script Title, region UPPER). Not checked against the IANA registry.
-- `Reason`: `rule` is a stable identifier you may match on; `note` is English text for humans and may change. `span` is optional and is an `Option<ByteRange>` (`ByteRange::from(span)` converts a `Span`; `ByteRange` has `start()` and `end()`, no `slice`).
+- `Reason`: `rule` is a stable identifier you may match on; `note` is English text for humans and may change. `span` is optional and is an `Option<ByteRange>` (`ByteRange::from(span)` converts a `Span`; `ByteRange` has `start()` and `end()`, no `slice`: quote with `text.get(r.start()..r.end())`).
 - `Verdict<T>`: public fields `value` and `reasons`; `map` keeps the reasons, `and_then` appends the next verdict's reasons.
 - `Provenance` and `Manifest`: `validate()` refuses an incomplete record (empty source, credit or licence; a licence that is not shaped like an SPDX expression; a date that is not `YYYY-MM-DD`; unknown schema; no files; duplicate or unsafe file names). The licence check is a shape check, not a licence-list lookup.
 
