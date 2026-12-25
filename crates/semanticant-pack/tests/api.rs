@@ -478,7 +478,9 @@ fn open_refuses_a_listed_file_that_is_a_symlink() {
     let made = std::os::windows::fs::symlink_file(d.join("real.tsv"), d.join("a.tsv"));
     if let Err(e) = made {
         // Windows without the symlink privilege cannot make one; say so rather than pass silently.
-        eprintln!("SKIPPED open_refuses_a_listed_file_that_is_a_symlink: cannot create a symlink here: {e}");
+        eprintln!(
+            "SKIPPED open_refuses_a_listed_file_that_is_a_symlink: cannot create a symlink here: {e}"
+        );
         std::fs::remove_dir_all(d).unwrap();
         return;
     }
