@@ -1,7 +1,7 @@
 #![allow(missing_docs)]
 //! Boundary tests that pin behaviour found unpinned by the whole-crate mutation run (docs/MUTATION-semanticant-value.md).
 use semanticant_core::pack::{FileEntry, Manifest, SCHEMA_VERSION, Sha256Hex};
-use semanticant_core::{LangTag, Provenance};
+use semanticant_core::{LangTag, Provenance, Reason, Span};
 use semanticant_pack::{Pack, sha256_hex};
 use semanticant_value::*;
 use std::collections::HashMap;
@@ -234,4 +234,40 @@ fn a_scale_word_cannot_repeat_inside_one_number() {
         .map(|v| v.value.value.to_string())
         .collect();
     assert!(!vals.contains(&"2000".to_string()), "{vals:?}");
+}
+
+/// Every reason of a found time, number or quantity points at the span the verdict found
+/// (hand breaks B8-B11 of the Reason::span pass at 254d64d survived without this).
+#[test]
+fn every_reason_of_a_found_value_points_at_its_span() {
+    let nr = NumberRules::from_pack(&open("number-words"), '.', &[',']).unwrap();
+    let ut = UnitTable::from_pack(&open("units")).unwrap();
+    let want = |s: Span, r: &Reason, what: &str| {
+        let b = r
+            .span
+            .unwrap_or_else(|| panic!("{what}: reason has no span"));
+        assert_eq!((b.start(), b.end()), (s.start(), s.end()), "{what}");
+    };
+    for t in ["at 10:30:45 sharp", "at 7pm sharp", "at 14:05 sharp"] {
+        let v = parse_times(t, &cal());
+        assert_eq!(v.len(), 1, "{t}");
+        assert!(!v[0].reasons.is_empty(), "{t}");
+        for r in &v[0].reasons {
+            want(v[0].value.span, r, t);
+        }
+    }
+    for t in ["pay 1,250 now", "one hundred and twenty-three apples"] {
+        let v = parse_numbers(t, &nr);
+        assert_eq!(v.len(), 1, "{t}");
+        assert!(!v[0].reasons.is_empty(), "{t}");
+        for r in &v[0].reasons {
+            want(v[0].value.span, r, t);
+        }
+    }
+    let q = parse_quantities("walk 3 miles", &nr, &ut);
+    assert_eq!(q.len(), 1);
+    assert!(!q[0].reasons.is_empty());
+    for r in &q[0].reasons {
+        want(q[0].value.span, r, "walk 3 miles");
+    }
 }
