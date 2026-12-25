@@ -98,7 +98,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 - `Span`: byte offsets, half-open, `start <= end`. Always slice with `Span::slice`, which never panics.
 - `LangTag`: BCP 47 shaped, canonical case (language lower, script Title, region UPPER). Not checked against the IANA registry.
 - `Reason` (`Debug`, `Clone`, `PartialEq`, `Eq`): `rule: &'static str` is a stable identifier you may match on; `note: String` is English text for humans and may change. `span` is optional and is an `Option<ByteRange>` (`ByteRange` is `Copy` and has `Debug`, `PartialEq`, `Eq`, `Hash`, `Ord`, so `==` works on it; `ByteRange::from(span)` converts a `Span`; `ByteRange` has `start()` and `end()`, no `slice`: quote with `text.get(r.start()..r.end())`).
-- `Verdict<T>`: public fields `value` and `reasons`; `map` keeps the reasons, `and_then` appends the next verdict's reasons.
+- `Verdict<T>` (`Debug`, `Clone` and `PartialEq` when `T` is; not `Eq`): public fields `value` and `reasons`; `map` keeps the reasons, `and_then` appends the next verdict's reasons.
 - `Provenance` and `Manifest`: `validate()` refuses an incomplete record (empty source, credit or licence; a licence that is not shaped like an SPDX expression; a date that is not `YYYY-MM-DD`; unknown schema; no files; duplicate or unsafe file names). The licence check is a shape check, not a licence-list lookup.
 
 Licence: MIT OR Apache-2.0.
