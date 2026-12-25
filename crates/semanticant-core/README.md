@@ -45,6 +45,50 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+## A data-pack manifest
+
+`Manifest`, `FileEntry` and `Sha256Hex` live in the `pack` module (`semanticant_core::pack`); `Provenance` is at the crate root. `Manifest` and `Provenance` have public fields and no constructor or `Default`: build them as struct literals. `validate()` returns `Result<(), CoreError>`.
+
+```rust
+use semanticant_core::pack::{FileEntry, Manifest, Sha256Hex, SCHEMA_VERSION};
+use semanticant_core::{CoreError, LangTag, Provenance};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let manifest = Manifest {
+        name: "demo-abbrevs".to_string(),
+        version: "1.0.0".to_string(),   // the pack's own version, not the crate's
+        kind: "abbreviations".to_string(), // free text, must not be empty
+        schema: SCHEMA_VERSION,         // must equal SCHEMA_VERSION (1)
+        lang: Some(LangTag::parse("en-GB")?), // None for language-independent data
+        provenance: Provenance {
+            source: "Demo list".to_string(),
+            licence: "CC-BY-4.0".to_string(), // SPDX expression, shape-checked
+            credit: "Demo Authors".to_string(),
+            url: None,
+            retrieved: Some("2026-12-01".to_string()), // YYYY-MM-DD
+        },
+        files: vec![FileEntry {
+            name: "abbrevs.txt".to_string(), // relative, '/'-separated, no '..'
+            sha256: Sha256Hex::parse(&"ab".repeat(32))?, // 64 lowercase hex digits
+        }],
+    };
+    manifest.validate()?;
+
+    // Each way to be refused has its own CoreError variant, and the message names the input.
+    let mut bad = manifest.clone();
+    bad.files[0].name = "../x".to_string();
+    assert_eq!(bad.validate(), Err(CoreError::InvalidFileName("../x".to_string())));
+
+    let mut bad = manifest.clone();
+    bad.provenance.licence = "MIT OR".to_string();
+    assert!(matches!(bad.validate(), Err(CoreError::InvalidLicence(_))));
+    assert_eq!(Sha256Hex::parse("ABC"), Err(CoreError::InvalidChecksum("ABC".to_string())));
+    Ok(())
+}
+```
+
+`Verdict::and_then(f)` takes `f: FnOnce(T) -> Verdict<U>` and returns the second verdict's value with both verdicts' reasons, first then second. `Reason::new(rule, note)` is `Reason::at` without a span.
+
 ## What each type promises
 
 - `Span`: byte offsets, half-open, `start <= end`. Always slice with `Span::slice`, which never panics.

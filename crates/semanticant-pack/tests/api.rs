@@ -465,6 +465,28 @@ fn open_reports_a_listed_directory_as_an_io_error_naming_it() {
     std::fs::remove_dir_all(d).unwrap();
 }
 
+#[test]
+fn open_refuses_a_listed_file_that_is_a_symlink() {
+    let d = tmp("symlink");
+    let m = mf(&["a.tsv"]);
+    std::fs::write(d.join("pack.toml"), manifest_to_toml(&m)).unwrap();
+    // The target holds exactly the bytes the manifest checksums, so only the symlink can refuse it.
+    std::fs::write(d.join("real.tsv"), b"x").unwrap();
+    #[cfg(unix)]
+    let made = std::os::unix::fs::symlink(d.join("real.tsv"), d.join("a.tsv"));
+    #[cfg(windows)]
+    let made = std::os::windows::fs::symlink_file(d.join("real.tsv"), d.join("a.tsv"));
+    if let Err(e) = made {
+        // Windows without the symlink privilege cannot make one; say so rather than pass silently.
+        eprintln!("SKIPPED open_refuses_a_listed_file_that_is_a_symlink: cannot create a symlink here: {e}");
+        std::fs::remove_dir_all(d).unwrap();
+        return;
+    }
+    let e = Pack::open(&d).unwrap_err();
+    assert!(matches!(&e, PackError::Symlink(n) if n == "a.tsv"), "{e}");
+    std::fs::remove_dir_all(d).unwrap();
+}
+
 // ---------------------------------------------------------------- PackError Display / source / From
 
 #[test]

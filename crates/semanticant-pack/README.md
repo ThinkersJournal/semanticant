@@ -1,7 +1,7 @@
 # semanticant-pack
 
 Loads [SemanticAnt](https://github.com/ThinkersJournal/semanticant) data packs. A pack is a directory with `pack.toml` and the data files it lists
-(JSON Lines or TSV text in step 1). The loader parses the manifest, validates it (`semanticant-core::pack::Manifest::validate`: licence, source and
+(`Pack::file` gives the bytes, `Pack::text` UTF-8 text, `Pack::tsv` tab-separated rows; the loader has no JSON Lines reader). The loader parses the manifest, validates it (`semanticant-core::pack::Manifest::validate`: licence, source and
 credit required; no path escapes), reads each listed file and verifies its SHA-256 before handing out any bytes. Unlisted files in the directory are ignored; symlinks are refused.
 
 ```toml
