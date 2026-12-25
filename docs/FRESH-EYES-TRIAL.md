@@ -24,5 +24,7 @@ Fixes made: the README now states `rule: &'static str`, `note: String`, the deri
 `Ord`) and of `Verdict<T>` (`Debug`, `Clone`, `PartialEq` when `T` is; not `Eq`), all read from
 the `ant-trace` 0.1.1 source.
 
+The pass-3 reader agent kept re-sending its final report after the build had printed; it was stopped by the lane (task stopped, not failed). Its result was taken from the build ticket's own output, not from its report.
+
 Not covered: the other crates' READMEs (earlier trials, recorded in their commits); the reader
 did not use `Pack` or anything outside `semanticant-core`.
