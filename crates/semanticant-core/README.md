@@ -10,7 +10,7 @@ Stable identifiers are intentionally not here (global identity belongs to Ontolo
 Every fallible constructor returns `Result<_, CoreError>`; `CoreError` implements `std::error::Error` and names the offending input.
 
 ```rust
-use semanticant_core::{CoreError, LangTag, Reason, Span, Verdict};
+use semanticant_core::{ByteRange, CoreError, LangTag, Reason, Span, Verdict};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let text = "Dr. Smith arrived.";
@@ -40,7 +40,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .because(Reason::at("text.sentence.abbreviation", abbr, "'Dr.' is an abbreviation"));
     assert!(!v.value);
     assert_eq!(v.reasons[0].rule, "text.sentence.abbreviation");
-    assert_eq!(v.reasons[0].span, Some(abbr));
+    // Reason::at takes a Span (or a ByteRange); the stored span is a ByteRange.
+    assert_eq!(v.reasons[0].span, Some(ByteRange::from(abbr)));
     Ok(())
 }
 ```
@@ -93,7 +94,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 - `Span`: byte offsets, half-open, `start <= end`. Always slice with `Span::slice`, which never panics.
 - `LangTag`: BCP 47 shaped, canonical case (language lower, script Title, region UPPER). Not checked against the IANA registry.
-- `Reason`: `rule` is a stable identifier you may match on; `note` is English text for humans and may change. `span` is optional.
+- `Reason`: `rule` is a stable identifier you may match on; `note` is English text for humans and may change. `span` is optional and is an `Option<ByteRange>` (`ByteRange::from(span)` converts a `Span`; `ByteRange` has `start()` and `end()`, no `slice`).
 - `Verdict<T>`: public fields `value` and `reasons`; `map` keeps the reasons, `and_then` appends the next verdict's reasons.
 - `Provenance` and `Manifest`: `validate()` refuses an incomplete record (empty source, credit or licence; a licence that is not shaped like an SPDX expression; a date that is not `YYYY-MM-DD`; unknown schema; no files; duplicate or unsafe file names). The licence check is a shape check, not a licence-list lookup.
 
