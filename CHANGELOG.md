@@ -2,6 +2,10 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
+## 0.1.11 - 2026-12-25 (allocated by pm-assist; docs and tests, not breaking)
+
+- Docs and tests only: `semanticant-value` README gains a generated unit table, the `convert` rounding rule (28 decimal places) and `?` into `Box<dyn Error>`, each pinned by `tests/readme_claims.rs`; mutation records for cues and lexicon now state their timeout baselines and limits.
+
 ## 0.1.10 - 2026-12-24 (allocated by pm-assist; tests and docs only, not breaking)
 
 - Tests and docs only: three tests that kill cargo-mutants survivors in `-core`, `-cues` and `-lexicon`; `docs/MUTATION-semanticant-{core,text,cues,pack}.md` record the runs and `-lexicon` is updated. No library code change.

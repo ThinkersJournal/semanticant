@@ -57,7 +57,42 @@ For that sentence the date parser reports 2026-03-03 (with "3rd" read as part of
 
 ### Quantities, units and times
 
-`parse_quantities(text, &numbers, &units)` finds a number (digits or words) followed by a unit and returns `Verdict<Found<Quantity>>`: `q.value.span` is the byte range and `q.value.value` is a `Quantity { value: Decimal, unit: String }` where `unit` is the unit id from the pack's `units.tsv` (`kg`, `cm`, `day`), not the text. Unit ids are not all base units: `convert(&quantity, "m", &units)` converts to another unit id of the same dimension (`Err(ConvertError)` for another dimension) and returns a `Verdict<Decimal>`. `units.get("cm")` returns the unit's `UnitDef { dimension, factor, offset }` (`dimension` is `"length"`, `factor` the multiplier to the base unit), so you can find the base unit of a dimension by looking for the unit whose `factor` is 1. The base ids in `packs/en/units` are `m` (length), `kg` (mass), `s` (time), `l` (volume), `F` (temperature) and `B` (data). `parse_times(text, &calendar)` finds clock times (`5pm` is 17:00:00). Every `Verdict` has `.value` and `.reasons`; a `Reason` has `rule` (a stable id such as `value.quantity`), `span` and `note`. Dates such as `3 March 2027` are found by `parse_dates` too.
+`parse_quantities(text, &numbers, &units)` finds a number (digits or words) followed by a unit and returns `Verdict<Found<Quantity>>`: `q.value.span` is the byte range and `q.value.value` is a `Quantity { value: Decimal, unit: String }` (public fields; `Decimal` is re-exported as `semanticant_value::Decimal`) where `unit` is the unit id from the pack's `units.tsv` (`kg`, `cm`, `day`), not the text. Unit ids are not all base units: `convert(&quantity, "m", &units)` converts to another unit id of the same dimension (`Err(ConvertError)` for another dimension) and returns a `Verdict<Decimal>`. `units.get("cm")` returns `Option<&UnitDef>`: `Some` for a known unit id, `None` otherwise (it takes the id, not the surface text). A `UnitDef` is `{ dimension: String, factor: Decimal, offset: Decimal }` (`dimension` is `"length"`, `factor` the multiplier to the base unit, so a unit is a base unit when its `factor == Decimal::from(1)` and its `offset == Decimal::from(0)`; `g` is a mass unit with factor 0.001, since the mass base is `kg`). You can build a quantity by hand as `Quantity { value: Decimal::from(5), unit: "kg".to_string() }`. `UnitTable` has no way to list its units, so to find the base unit of a dimension use this list instead: the base ids in `packs/en/units` are `m` (length), `kg` (mass), `s` (time), `l` (volume), `F` (temperature) and `B` (data). `parse_times(text, &calendar)` finds clock times (`5pm` is 17:00:00). Every `Verdict` has `.value` and `.reasons`; a `Reason` has `rule` (a stable id such as `value.quantity`), `span` and `note`. Dates such as `3 March 2027` are found by `parse_dates` too.
+
+`convert` is exact when the result has a finite decimal expansion (`30 cm` is `0.3 m`); when it does not (`1 m` in `ft` is `3.2808398950131233595800524934`) the division is rounded to 28 decimal places, the most `Decimal` holds. `convert` returns `Result<_, ConvertError>` and `UnitTable::from_pack` returns `Result<_, ValueError>`; both errors implement `std::error::Error`, so `?` works on them in a function that returns `Result<(), Box<dyn std::error::Error>>`, as `main` does in the example below. The unit ids in `packs/en/units`, with their dimension, factor to the base unit and offset (`base = value * factor + offset`), are:
+
+<!-- units-table:start -->
+| unit id | dimension | factor | offset |
+|---|---|---|---|
+| `mm` | length | 0.001 | 0 |
+| `cm` | length | 0.01 | 0 |
+| `m` | length | 1 | 0 |
+| `km` | length | 1000 | 0 |
+| `in` | length | 0.0254 | 0 |
+| `ft` | length | 0.3048 | 0 |
+| `yd` | length | 0.9144 | 0 |
+| `mi` | length | 1609.344 | 0 |
+| `mg` | mass | 0.000001 | 0 |
+| `g` | mass | 0.001 | 0 |
+| `kg` | mass | 1 | 0 |
+| `oz` | mass | 0.028349523125 | 0 |
+| `lb` | mass | 0.45359237 | 0 |
+| `ml` | volume | 0.001 | 0 |
+| `l` | volume | 1 | 0 |
+| `s` | time | 1 | 0 |
+| `min` | time | 60 | 0 |
+| `h` | time | 3600 | 0 |
+| `day` | time | 86400 | 0 |
+| `week` | time | 604800 | 0 |
+| `percent` | ratio | 0.01 | 0 |
+| `B` | data | 1 | 0 |
+| `KB` | data | 1000 | 0 |
+| `MB` | data | 1000000 | 0 |
+| `GB` | data | 1000000000 | 0 |
+| `F` | temperature | 1 | 0 |
+| `C` | temperature | 1.8 | 32 |
+| `K` | temperature | 1.8 | -459.67 |
+<!-- units-table:end -->
 
 ```rust
 use semanticant_pack::Pack;
