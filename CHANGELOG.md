@@ -5,6 +5,7 @@ One version for the whole project. Pre-1.0: a breaking change bumps the second n
 ## Unreleased
 
 - **Breaking:** `Reason` and `Verdict` move to the shared `ant-trace` crate; `semanticant-core` re-exports them with `ByteRange`. `Reason::span` is `Option<ByteRange>` (no `slice`; see `UPGRADING.md`); `Reason::at` takes `impl Into<ByteRange>`; `impl From<Span> for ByteRange` added. Needs `ant-trace` on crates.io: the dependency line is added when it is published.
+- Docs and tests only: `semanticant-core` README gains a doctested data-pack manifest section (cold-reader trial: no gaps); `semanticant-pack` README names its accessors (bytes, text, TSV; there is no JSON Lines reader) and a new test pins that a symlinked listed file is refused (proved red with the refusal disabled).
 
 ## 0.1.11 - 2026-12-25 (allocated by pm-assist; docs and tests, not breaking)
 
