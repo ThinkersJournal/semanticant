@@ -14,6 +14,8 @@ One version for the whole project. Pre-1.0: a breaking change bumps the second n
 - `semanticant-cues`: `CueRules::with_cue` stores a NaN strength as 0.0.
 - `semanticant-pack`: `Pack::open` returns `Symlink` for a listed file that is a symlink or is reached through a symlinked subdirectory.
 - `semanticant-pack`: The earlier wording ("no path escapes", "symlinks are refused") was incorrect; it now says a listed name with `..` or an absolute path is refused, as is a listed file that is a symlink or reached through a symlinked subdirectory; `pack.toml` and the pack directory are not checked.
+- `semanticant-core`: The earlier wording ("Reason rule ids are listed in `RULES.md`") was incorrect; it now says `RULES.md` has the rule-id convention and each tool crate lists its ids in its own.
+- `semanticant-text`: The earlier wording ("Every span is a byte range into the ORIGINAL text") was incorrect; it now says every span is a byte range, and can be mapped back to the original text after normalisation.
 
 ## 0.2.0 - 2026-12-26 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
 
