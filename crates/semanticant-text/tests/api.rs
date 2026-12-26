@@ -439,7 +439,10 @@ fn abbreviation_merge_reason_is_exact() {
     assert_eq!(v[0].value, sp(0, 16));
     assert_eq!(v[0].reasons.len(), 1);
     assert_eq!(v[0].reasons[0].rule, "text.sentence.abbreviation");
-    assert_eq!(v[0].reasons[0].span, Some(sp(0, 2)));
+    assert_eq!(
+        v[0].reasons[0].span,
+        Some(semanticant_core::ByteRange::from(sp(0, 2)))
+    );
     assert_eq!(
         v[0].reasons[0].note,
         "break after a listed abbreviation removed"
@@ -458,7 +461,10 @@ fn abbreviation_merge_only_affects_the_abbreviation_sentence() {
     assert_eq!(v[1].value, sp(4, 12));
     assert_eq!(v[1].reasons.len(), 1);
     assert_eq!(v[1].reasons[0].rule, "text.sentence.abbreviation");
-    assert_eq!(v[1].reasons[0].span, Some(sp(4, 6)));
+    assert_eq!(
+        v[1].reasons[0].span,
+        Some(semanticant_core::ByteRange::from(sp(4, 6)))
+    );
 }
 
 #[test]

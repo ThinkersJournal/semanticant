@@ -1,6 +1,6 @@
 [package]
 name = "semanticant-core"
-description = "Tiny shared types for SemanticAnt: Span, LangTag, Reason, Verdict, Provenance and the data-pack manifest. Standard library only."
+description = "Tiny shared types for SemanticAnt: Span, LangTag, Reason, Verdict, Provenance and the data-pack manifest. One dependency, ant-trace."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -15,6 +15,7 @@ categories = ["text-processing"]
 workspace = true
 
 [dependencies]
+ant-trace = "0.1.1"
 
 [package.metadata.docs.rs]
 all-features = true

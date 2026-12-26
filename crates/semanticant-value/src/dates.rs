@@ -263,7 +263,7 @@ pub fn parse_dates(text: &str, rules: &CalendarRules) -> Vec<DateMatch> {
                             .reasons
                             .into_iter()
                             .map(|r| Reason {
-                                span: Some(span),
+                                span: Some(span.into()),
                                 ..r
                             })
                             .collect(),

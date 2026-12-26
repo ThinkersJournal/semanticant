@@ -2,6 +2,11 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
+## 0.2.0 - 2026-12-26 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
+
+- **Breaking:** `Reason` and `Verdict` move to the shared `ant-trace` crate; `semanticant-core` re-exports them with `ByteRange`. `Reason::span` is `Option<ByteRange>` (no `slice`; see `UPGRADING.md`); `Reason::at` takes `impl Into<ByteRange>`; `impl From<Span> for ByteRange` added. Depends on `ant-trace` 0.1.1 from crates.io.
+- Docs and tests only: `semanticant-core` README gains a doctested data-pack manifest section (cold-reader trial: no gaps); `semanticant-pack` README names its accessors (bytes, text, TSV; there is no JSON Lines reader) and a new test pins that a symlinked listed file is refused (proved red with the refusal disabled). `semanticant-value` gains a test that every reason of a found time, number or quantity carries the found span (red on four hand breaks); `semanticant-core` gains `tests/readme_claims.rs`; new `docs/FRESH-EYES-TRIAL.md`, `docs/README-CLAIMS.md` and `docs/MUTATION-reason-span.md`.
+
 ## 0.1.11 - 2026-12-25 (allocated by pm-assist; docs and tests, not breaking)
 
 - Docs and tests only: `semanticant-value` README gains a generated unit table, the `convert` rounding rule (28 decimal places) and `?` into `Box<dyn Error>`, each pinned by `tests/readme_claims.rs`; mutation records for cues and lexicon now state their timeout baselines and limits.

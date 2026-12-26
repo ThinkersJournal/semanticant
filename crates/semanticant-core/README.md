@@ -1,8 +1,104 @@
 # semanticant-core
 
 Tiny shared types for [SemanticAnt](https://github.com/ThinkersJournal/semanticant): `Span`, `LangTag`, `Reason`, `Verdict`, `Provenance`
-and the data-pack `Manifest` with its validation. Standard library only; `#![forbid(unsafe_code)]`; no model; no language hard-coded.
+and the data-pack `Manifest` with its validation. One dependency, `ant-trace` (`Reason`, `Verdict`, `ByteRange`); `#![forbid(unsafe_code)]`; no model; no language hard-coded.
 
 Stable identifiers are intentionally not here (global identity belongs to OntologicAnt). Reason rule ids are listed in `RULES.md`.
+
+## Quick tour
+
+Every fallible constructor returns `Result<_, CoreError>`; `CoreError` implements `std::error::Error` and names the offending input.
+
+```rust
+use semanticant_core::{ByteRange, CoreError, LangTag, Reason, Span, Verdict};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let text = "Dr. Smith arrived.";
+
+    // A Span is a half-open BYTE range into the original text. start > end is an error.
+    let name = Span::new(0, 9)?;
+    assert_eq!(name.slice(text), Some("Dr. Smith"));
+    assert_eq!(name.len(), 9);
+    assert_eq!(Span::new(5, 2), Err(CoreError::InvalidSpan { start: 5, end: 2 }));
+    // slice returns None when the range is out of bounds or not on a char boundary.
+    assert_eq!(Span::new(0, 99)?.slice(text), None);
+
+    // Spans compare and combine: contains, overlaps (shares at least one byte), union.
+    let abbr = Span::new(0, 3)?;
+    assert!(name.contains(&abbr) && name.overlaps(&abbr));
+    assert_eq!(abbr.union(&Span::new(5, 9)?), name);
+
+    // A LangTag is checked for shape only (no registry lookup) and stored in canonical case.
+    assert_eq!(LangTag::parse("zh-hant-tw")?.as_str(), "zh-Hant-TW");
+    assert_eq!(LangTag::parse("en-GB")?.language(), "en");
+    assert!(LangTag::parse("not a tag").is_err());
+    // There is no default language: say "und" when you do not know.
+    assert_eq!(LangTag::UNDETERMINED, "und");
+
+    // A Verdict is a value plus the reasons for it, in the order the rules fired.
+    let v = Verdict::new(false)
+        .because(Reason::at("text.sentence.abbreviation", abbr, "'Dr.' is an abbreviation"));
+    assert!(!v.value);
+    assert_eq!(v.reasons[0].rule, "text.sentence.abbreviation");
+    // Reason::at takes a Span (or a ByteRange); the stored span is a ByteRange.
+    assert_eq!(v.reasons[0].span, Some(ByteRange::from(abbr)));
+    // To quote the text a reason is about, take the ByteRange and use str::get (ByteRange has no slice).
+    let b = v.reasons[0].span.unwrap();
+    assert_eq!(text.get(b.start()..b.end()), Some("Dr."));
+    Ok(())
+}
+```
+
+## A data-pack manifest
+
+`Manifest`, `FileEntry` and `Sha256Hex` live in the `pack` module (`semanticant_core::pack`); `Provenance` is at the crate root. `Manifest` and `Provenance` have public fields and no constructor or `Default`: build them as struct literals. `validate()` returns `Result<(), CoreError>`.
+
+```rust
+use semanticant_core::pack::{FileEntry, Manifest, Sha256Hex, SCHEMA_VERSION};
+use semanticant_core::{CoreError, LangTag, Provenance};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let manifest = Manifest {
+        name: "demo-abbrevs".to_string(),
+        version: "1.0.0".to_string(),   // the pack's own version, not the crate's
+        kind: "abbreviations".to_string(), // free text, must not be empty
+        schema: SCHEMA_VERSION,         // must equal SCHEMA_VERSION (1)
+        lang: Some(LangTag::parse("en-GB")?), // None for language-independent data
+        provenance: Provenance {
+            source: "Demo list".to_string(),
+            licence: "CC-BY-4.0".to_string(), // SPDX expression, shape-checked
+            credit: "Demo Authors".to_string(),
+            url: None,
+            retrieved: Some("2026-12-01".to_string()), // YYYY-MM-DD
+        },
+        files: vec![FileEntry {
+            name: "abbrevs.txt".to_string(), // relative, '/'-separated, no '..'
+            sha256: Sha256Hex::parse(&"ab".repeat(32))?, // 64 lowercase hex digits
+        }],
+    };
+    manifest.validate()?;
+
+    // Each way to be refused has its own CoreError variant, and the message names the input.
+    let mut bad = manifest.clone();
+    bad.files[0].name = "../x".to_string();
+    assert_eq!(bad.validate(), Err(CoreError::InvalidFileName("../x".to_string())));
+
+    let mut bad = manifest.clone();
+    bad.provenance.licence = "MIT OR".to_string();
+    assert!(matches!(bad.validate(), Err(CoreError::InvalidLicence(_))));
+    assert_eq!(Sha256Hex::parse("ABC"), Err(CoreError::InvalidChecksum("ABC".to_string())));
+    Ok(())
+}
+```
+
+`Verdict::and_then(f)` takes `f: FnOnce(T) -> Verdict<U>` and returns the second verdict's value with both verdicts' reasons, first then second. `Reason::new(rule, note)` is `Reason::at` without a span.
+
+## What each type promises
+
+- `Span`: byte offsets, half-open, `start <= end`. Always slice with `Span::slice`, which never panics.
+- `LangTag`: BCP 47 shaped, canonical case (language lower, script Title, region UPPER). Not checked against the IANA registry.
+- `Reason` (`Debug`, `Clone`, `PartialEq`, `Eq`): `rule: &'static str` is a stable identifier you may match on; `note: String` is English text for humans and may change. `span` is optional and is an `Option<ByteRange>` (`ByteRange` is `Copy` and has `Debug`, `PartialEq`, `Eq`, `Hash`, `Ord`, so `==` works on it; `ByteRange::from(span)` converts a `Span`; `ByteRange` has `start()` and `end()`, no `slice`: quote with `text.get(r.start()..r.end())`).
+- `Verdict<T>` (`Debug`, `Clone` and `PartialEq` when `T` is; not `Eq`): public fields `value` and `reasons`; `map` keeps the reasons, `and_then` appends the next verdict's reasons.
+- `Provenance` and `Manifest`: `validate()` refuses an incomplete record (empty source, credit or licence; a licence that is not shaped like an SPDX expression; a date that is not `YYYY-MM-DD`; unknown schema; no files; duplicate or unsafe file names). The licence check is a shape check, not a licence-list lookup.
 
 Licence: MIT OR Apache-2.0.
