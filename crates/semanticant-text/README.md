@@ -17,6 +17,6 @@ Add `semanticant-text = "0.2"`; everything is at the crate root, no feature flag
 * `Token { span: Span, text: String, kind: TokenKind }`; `TokenKind` is `Word`, `Number`, `Whitespace`, `Punct` or `Symbol` (whitespace and punctuation are returned as tokens).
 * No function here returns an error. All types derive `Debug`, `Clone`, `PartialEq` and `Eq` except `UaxSegmenter`, which derives `Debug`, `Clone` and `Default`.
 
-Rule ids are in `RULES.md`. Licence: MIT OR Apache-2.0.
+Rule ids are in [RULES.md](RULES.md). Licence: MIT OR Apache-2.0.
 
 Worked, tested example: ["Splitting sentences and folding case" in the repository README](https://github.com/ThinkersJournal/semanticant#readme) (it runs as a doctest in CI).

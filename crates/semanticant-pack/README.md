@@ -30,6 +30,9 @@ Add `semanticant-pack = "0.2"`; everything is at the crate root (`use semantican
 * `pack.manifest() -> &Manifest` (the `Manifest` type is in `semanticant-core::pack`), `pack.file(name: &str) -> Option<&[u8]>`, `pack.text(name) -> Option<&str>` (`None` if the file is unlisted or not UTF-8), `pack.tsv(name) -> Option<Vec<Vec<&str>>>` (one `Vec` of cells per line; blank lines and lines starting with `#` are skipped, a header row is returned like any other row).
 * `PackError` variants: `Io`, `Toml`, `Field`, `Invalid(CoreError)`, `Missing`, `Symlink`, `ChecksumMismatch`.
 * `sha256_hex(bytes: &[u8]) -> String` computes the lowercase hex digest of the raw bytes, which is what `sha256` in `pack.toml` must equal.
+* `Manifest` is not re-exported here: naming the type needs a direct `semanticant-core` dependency. `kind` is a free-form string (the loader does no routing; the consumer crate checks it), `lang` and `retrieved` are optional, `schema` must be 1.
+* File names are `/`-separated, relative, case-sensitive and exact (subdirectories are allowed; empty names, a leading `/`, `\`, `:`, NUL and `.`/`..` segments are refused; duplicates are refused). The hash is SHA-256 of the raw bytes with no line-ending change, as 64 lowercase hex digits (uppercase is refused).
+* `Pack` derives `Debug` and `Clone`; the crate has no feature flags. No JSON Lines reader: parse lines yourself from `pack.text(name)`.
 
 Licence: MIT OR Apache-2.0.
 

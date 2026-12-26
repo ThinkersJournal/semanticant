@@ -108,5 +108,9 @@ Add `semanticant-core = "0.2"`; no feature flags. `Reason`, `Verdict` and `ByteR
 - Offsets are `usize` byte offsets. `Span` is `Copy` and derives `Debug`, `Clone`, `PartialEq`, `Eq`, `Hash`, `PartialOrd`, `Ord`; read it with `start()`, `end()`, `len()`, `is_empty()` (the fields are private, `Span::new` is the only constructor).
 - `CoreError` derives `Debug`, `Clone`, `PartialEq`, `Eq` and has these variants: `InvalidSpan { start, end }`, `InvalidLangTag(String)`, `EmptyField(&'static str)`, `InvalidLicence(String)`, `InvalidDate(String)`, `InvalidChecksum(String)`, `InvalidFileName(String)`, `DuplicateFile(String)`, `UnsupportedSchema(u32)`.
 - `LangTag::UNDETERMINED` is a `&'static str` (`"und"`), not a `LangTag`; `LangTag::parse` takes `&str`.
+- `LangTag` implements `Display`, `FromStr`, `Eq`, `Hash` and `Ord` (usable as a map key); `language()` returns `&str`; there are no script or region accessors.
+- `Span::overlaps` is false for adjacent spans (`0..3` and `3..5`); `union` is the hull and covers any gap. `Manifest`, `Provenance` and `FileEntry` are plain structs, not `#[non_exhaustive]` (`Manifest`, `Provenance`, `FileEntry` derive `Debug`, `Clone`, `PartialEq`, `Eq`, no `Default`); `Manifest.schema` is `u32`, `SCHEMA_VERSION` is `1u32`, `lang` is `Option<LangTag>`, `files` is `Vec<FileEntry>`, and `Provenance.url` and `retrieved` are `Option<String>`.
+- `Sha256Hex` has `parse(&str)` and `as_str()` and rejects uppercase; core has no hashing, no `pack.toml` parsing and no serde (see `semanticant-pack`).
+- `Manifest::validate` checks, in order: schema, non-empty name, version and kind, provenance (source, credit, licence shape, date), a non-empty file list, then each file name followed by the duplicate check. A file name is refused if it is empty, starts with `/`, or contains `\`, `:`, NUL, an empty segment or a `.` or `..` segment. Core defines no rule ids of its own and does not check rule ids.
 
 Licence: MIT OR Apache-2.0.

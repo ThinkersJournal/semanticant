@@ -18,7 +18,9 @@ Add `semanticant-cues = "0.2"` (tokens come from `semanticant-text`, packs from 
 * `Cue { kind: CueKind, span: Span, scope: Option<Span>, strength: f32, suppressed: bool }`. `span` is the cue's byte range in the original text and `scope` the byte range it applies to. A pseudo-cue that matches is returned with `suppressed: true`, not dropped.
 * `CueKind` is `Negation`, `Modality`, `Hedge` or `Other(String)`; `Direction` is `Forward`, `Backward` or `None`.
 * `CueError` is the only error type (pack parse and validation failures); all types derive `Debug` and `Clone`.
+* Pack files: `cues.tsv` with 5 tab-separated columns (phrase, kind, direction, window, strength); optional `terminators.tsv`, `pseudo.tsv` and `ends.tsv` take one word or phrase in column 0. `kind` is `negation`, `modality`, `hedge` (any other word becomes `CueKind::Other`), case-insensitive; `strength` must be in `0.0..=1.0`.
+* Matching is left to right and the longest phrase at a position wins; cue phrases, pseudo-cues and terminators match case-insensitively, sentence-end tokens exactly. Whitespace tokens are ignored. Scope starts right after the cue (before it for `Backward`) and excludes the cue; `scope` is `None` when the window is empty (reason `cues.scope.empty` or `cues.scope.text_edge`).
 
-Format and reason ids: `RULES.md`. Licence: MIT OR Apache-2.0.
+Format and reason ids: [RULES.md](RULES.md). Licence: MIT OR Apache-2.0.
 
 Worked, tested example: ["Finding cues" in the repository README](https://github.com/ThinkersJournal/semanticant#readme) (it runs as a doctest in CI).
