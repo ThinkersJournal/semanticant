@@ -13,12 +13,12 @@ publish = false
 unsafe_code = "forbid"
 
 [dev-dependencies]
-semanticant-pack = { version = "0.1.11", path = "../semanticant-pack" }
-semanticant-value = { version = "0.1.11", path = "../semanticant-value" }
-semanticant-cues = { version = "0.1.11", path = "../semanticant-cues" }
-semanticant-text = { version = "0.1.11", path = "../semanticant-text" }
-semanticant-core = { version = "0.1.11", path = "../semanticant-core" }
-semanticant-lexicon = { version = "0.1.11", path = "../semanticant-lexicon" }
+semanticant-pack = { version = "0.2.0", path = "../semanticant-pack" }
+semanticant-value = { version = "0.2.0", path = "../semanticant-value" }
+semanticant-cues = { version = "0.2.0", path = "../semanticant-cues" }
+semanticant-text = { version = "0.2.0", path = "../semanticant-text" }
+semanticant-core = { version = "0.2.0", path = "../semanticant-core" }
+semanticant-lexicon = { version = "0.2.0", path = "../semanticant-lexicon" }
 
 [[example]]
 name = "quickstart"
