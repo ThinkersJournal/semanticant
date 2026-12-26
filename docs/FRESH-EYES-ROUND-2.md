@@ -15,6 +15,7 @@ about Cargo metadata undercount REAL.
 | 1 | `2b577f5` | 20 | 19 | 15 | 20 | 24 | 20 | 118 | 101 (16/16/13/17/21/18) | 5 | 4 | 8 |
 | 2 | `22fb725` | 24 | 14 | 20 | 23 | 15 | 18 | 114 | 79 (10/12/15/16/13/13) | 32 | 3 | 0 |
 | 3 | `6856b5f` | 21 | 19 | 20 | 22 | 25 | 25 | 132 | 63 (8/8/8/13/16/10) | 67 | 2 | 0 |
+| 4 | `198bb7e` READMEs | 16 | 13 | 11 | 17 | 20 | 16 | 93 | 59 (7/8/10/12/15/7) | 34 | 0 | 0 |
 
 REAL by crate is listed core/text/pack/lexicon/value/cues. Round 1 READMEs named almost no type or
 signature. Round 1 fixes: an "API at a glance" section in each README (signatures and variants read
@@ -32,6 +33,12 @@ Before round 3 was adjudicated, four round-2 REAL gaps were found still open and
 The same pass changed two behaviours, each pinned by a test: a `fold` override applies under
 `strip_marks(true)`, and `parse_times` returns no time for `13:05 pm`. It also corrected README
 sentences (cues terminators and ends are single tokens; `Direction::None` has no scope reason).
+
+Round 4 read the READMEs after the round-3 fixes: 59 verified REAL. The trial stops here, with the
+count treated as flat (63, then 59): each round's fixes expose finer questions (derives, accessor
+types, edge inputs), and no item is GUESS-OPEN. This is a judgement, not zero gaps: most of the 59 are
+still open. Fixed from them: the relation direction, the Resnik exception to "1 meaning identical" and
+empty glosses (lexicon), and a pointer to the `pack.toml` format (cues).
 
 One real README error found by an adjudicator and fixed: the lexicon README said Resnik is "in raw IC
 units"; the code's intrinsic IC is in `[0, 1]`.
