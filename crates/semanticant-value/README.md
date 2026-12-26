@@ -11,4 +11,16 @@ compound units ("km/h" is just a surface form if the pack lists it). Numbers bey
 
 Pack formats: `number-words` (`words.tsv`), `units` (`units.tsv`), `calendar` (`months.tsv`, optional `ordinals.tsv`, `meridiem.tsv`); see `RULES.md`.
 
+## API at a glance
+
+Add `semanticant-value = "0.2"`; everything is at the crate root (`Decimal` is re-exported, no separate `rust_decimal` dependency is needed), no feature flags. Spans are `semanticant_core::Span` byte ranges into the original text.
+
+* Rules: `NumberRules::from_pack(&Pack, decimal: char, groups: &[char])`, `UnitTable::from_pack(&Pack)`, `CalendarRules::from_pack(&Pack)`, each `-> Result<_, ValueError>`; `NumberRules::new(decimal, groups)`, `UnitTable::new()` and `CalendarRules::new()` plus their `with_*` methods build rules in code.
+* `parse_numbers(text, &NumberRules) -> Vec<Verdict<Found<Decimal>>>`; `Found<T> { span: Span, value: T }`.
+* `parse_quantities(text, &NumberRules, &UnitTable) -> Vec<Verdict<Found<Quantity>>>`; `Quantity { value: Decimal, unit: String }` (`unit` is the pack's unit id).
+* `convert(q: &Quantity, to: &str, table: &UnitTable) -> Result<Verdict<Decimal>, ConvertError>`; `ConvertError` is `UnknownUnit`, `DimensionMismatch` or `Overflow`.
+* `parse_dates(text, &CalendarRules) -> Vec<DateMatch>`; `DateMatch { span, readings: Vec<Verdict<PartialDate>> }`, one reading per interpretation (an ambiguous `03/04/2026` has two). `PartialDate { year: Option<i32>, month: Option<u8>, day: Option<u8> }`.
+* `parse_times(text, &CalendarRules) -> Vec<Verdict<Found<TimeOfDay>>>`; `TimeOfDay { hour, minute, second: u8 }` on a 24-hour clock.
+* `ValueError` is the pack-loading error type. All result types derive `Debug` and `Clone`.
+
 Licence: MIT OR Apache-2.0.

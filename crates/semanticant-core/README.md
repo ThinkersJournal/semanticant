@@ -101,4 +101,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 - `Verdict<T>` (`Debug`, `Clone` and `PartialEq` when `T` is; not `Eq`): public fields `value` and `reasons`; `map` keeps the reasons, `and_then` appends the next verdict's reasons.
 - `Provenance` and `Manifest`: `validate()` refuses an incomplete record (empty source, credit or licence; a licence that is not shaped like an SPDX expression; a date that is not `YYYY-MM-DD`; unknown schema; no files; duplicate or unsafe file names). The licence check is a shape check, not a licence-list lookup.
 
+## Types at a glance
+
+Add `semanticant-core = "0.2"`; no feature flags. `Reason`, `Verdict` and `ByteRange` are re-exported from `ant-trace`, so no direct `ant-trace` dependency is needed. Every path above is `semanticant_core::{...}`, and the manifest types are in `semanticant_core::pack`.
+
+- Offsets are `usize` byte offsets. `Span` is `Copy` and derives `Debug`, `Clone`, `PartialEq`, `Eq`, `Hash`, `PartialOrd`, `Ord`; read it with `start()`, `end()`, `len()`, `is_empty()` (the fields are private, `Span::new` is the only constructor).
+- `CoreError` derives `Debug`, `Clone`, `PartialEq`, `Eq` and has these variants: `InvalidSpan { start, end }`, `InvalidLangTag(String)`, `EmptyField(&'static str)`, `InvalidLicence(String)`, `InvalidDate(String)`, `InvalidChecksum(String)`, `InvalidFileName(String)`, `DuplicateFile(String)`, `UnsupportedSchema(u32)`.
+- `LangTag::UNDETERMINED` is a `&'static str` (`"und"`), not a `LangTag`; `LangTag::parse` takes `&str`.
+
 Licence: MIT OR Apache-2.0.

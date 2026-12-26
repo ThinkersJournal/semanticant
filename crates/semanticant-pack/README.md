@@ -22,6 +22,15 @@ name = "abbr.tsv"
 sha256 = "<64 lowercase hex>"
 ```
 
+## API at a glance
+
+Add `semanticant-pack = "0.2"`; everything is at the crate root (`use semanticant_pack::{Pack, PackError};`), no feature flags.
+
+* `Pack::open(dir: &Path) -> Result<Pack, PackError>`: loads and verifies the whole pack, or returns nothing.
+* `pack.manifest() -> &Manifest` (the `Manifest` type is in `semanticant-core::pack`), `pack.file(name: &str) -> Option<&[u8]>`, `pack.text(name) -> Option<&str>` (`None` if the file is unlisted or not UTF-8), `pack.tsv(name) -> Option<Vec<Vec<&str>>>` (one `Vec` of cells per line; blank lines and lines starting with `#` are skipped, a header row is returned like any other row).
+* `PackError` variants: `Io`, `Toml`, `Field`, `Invalid(CoreError)`, `Missing`, `Symlink`, `ChecksumMismatch`.
+* `sha256_hex(bytes: &[u8]) -> String` computes the lowercase hex digest of the raw bytes, which is what `sha256` in `pack.toml` must equal.
+
 Licence: MIT OR Apache-2.0.
 
 Worked, tested example: ["Reading a pack" in the repository README](https://github.com/ThinkersJournal/semanticant#readme) (it runs as a doctest in CI).
