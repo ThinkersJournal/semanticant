@@ -7,6 +7,18 @@ use std::fmt;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct SenseId(pub(crate) u32);
 
+impl SenseId {
+    /// Issue an id from your own [`SenseInventory`]. The number means whatever that inventory says it means;
+    /// no other inventory can interpret it.
+    pub const fn from_raw(raw: u32) -> Self {
+        Self(raw)
+    }
+    /// The number this id was issued with, for the inventory that issued it.
+    pub const fn raw(self) -> u32 {
+        self.0
+    }
+}
+
 /// A typed link between senses. Any word not in the fixed list is kept as `Other`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Relation {

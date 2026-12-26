@@ -6,3 +6,7 @@
 /// The `semanticant-core` README, run as a doctest.
 #[doc = include_str!("../../semanticant-core/README.md")]
 pub mod core_readme {}
+
+/// The `semanticant-lexicon` README, run as a doctest.
+#[doc = include_str!("../../semanticant-lexicon/README.md")]
+pub mod lexicon_readme {}
