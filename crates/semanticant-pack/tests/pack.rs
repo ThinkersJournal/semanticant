@@ -302,7 +302,7 @@ fn open_refuses_a_file_reached_through_a_directory_symlink() {
     }
 }
 
-fn write_pack(dir: &std::path::Path, manifest_at: &std::path::Path) {
+fn write_one_file_pack(dir: &std::path::Path, manifest_at: &std::path::Path) {
     std::fs::write(dir.join("data.txt"), "abc").unwrap();
     let toml = format!(
         "schema = 1\nname = \"t\"\nversion = \"1\"\nkind = \"k\"\n[provenance]\nsource = \"s\"\nlicence = \"MIT\"\ncredit = \"c\"\n[[files]]\nname = \"data.txt\"\nsha256 = \"{}\"\n",
@@ -316,7 +316,7 @@ fn a_pack_directory_that_is_itself_a_link_opens() {
     let root = tmp("linked-packdir");
     let real = root.join("real");
     std::fs::create_dir_all(&real).unwrap();
-    write_pack(&real, &real.join("pack.toml"));
+    write_one_file_pack(&real, &real.join("pack.toml"));
     link_dir(&root.join("pack"), &real);
     assert!(Pack::open(&root.join("pack")).is_ok());
 }
@@ -327,7 +327,7 @@ fn a_symlinked_pack_toml_is_followed() {
     let dir = root.join("pack");
     std::fs::create_dir_all(&dir).unwrap();
     let manifest = root.join("elsewhere.toml");
-    write_pack(&dir, &manifest);
+    write_one_file_pack(&dir, &manifest);
     #[cfg(windows)]
     let made = std::os::windows::fs::symlink_file(&manifest, dir.join("pack.toml"));
     #[cfg(unix)]
