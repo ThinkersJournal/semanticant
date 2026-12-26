@@ -297,3 +297,8 @@ fn no_time_from_24_10_30() {
 fn no_time_from_10_75_30() {
     assert!(parse_times("10:75:30", &cal()).is_empty());
 }
+
+#[test]
+fn no_time_from_13_05pm_without_a_space() {
+    assert!(parse_times("13:05pm", &cal()).is_empty());
+}
