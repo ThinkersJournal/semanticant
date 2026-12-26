@@ -4,7 +4,7 @@ One version for the whole project. Pre-1.0: a breaking change bumps the second n
 
 ## Unreleased
 
-- Tests and docs only: a README claims census for `semanticant-pack`, `-text`, `-cues`, `-lexicon` and `-value` (`docs/README-CLAIMS-*.md`, one row per behaviour sentence, each mapped to a test by name or to a stated hand check), 24 new tests in each crate's `tests/readme_claims.rs` (each shown red on a known-bad, except those listed as unproven in the docs), and `semanticant-lexicon/RULES.md` now lists the three reason ids it omitted (`lexicon.string.damerau_levenshtein`, `lexicon.taxonomy.leacock_chodorow`, `lexicon.taxonomy.jiang_conrath`).
+- Tests and docs only: a README claims census for the root README and for `semanticant-pack`, `-text`, `-cues`, `-lexicon` and `-value` (`docs/README-CLAIMS-*.md`, one row per behaviour sentence, each mapped to a test by name or to a stated hand check), 40 new tests in `tests/readme_claims.rs` files (each shown red on a known-bad, except the three limits listed as unproven in `docs/README-CLAIMS-value.md`), and `semanticant-lexicon/RULES.md` now lists the three reason ids it omitted (`lexicon.string.damerau_levenshtein`, `lexicon.taxonomy.leacock_chodorow`, `lexicon.taxonomy.jiang_conrath`).
 
 ## 0.2.0 - 2026-12-26 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
 

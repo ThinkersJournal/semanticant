@@ -52,3 +52,28 @@ only prove the examples compile and run without error. The prose and the code co
 | 43 | Part of the field-library layer of the AnalysAnt family; the standing rule (2026-11-18) | hand-checked: a statement of policy attributed to CireSnave, quoted from the portfolio notes, not a behaviour |
 | 44 | Licence: MIT OR Apache-2.0 | hand-checked: workspace `Cargo.toml` |
 | 45 | Quickstart `Cargo.toml` snippet: `semanticant-value = "0.1"`, `semanticant-pack = "0.1"` | FINDING: true today (crates.io has 0.1.2); it stops matching `main` the moment 0.2.0 is published (the examples run against 0.2.0 path crates). Not changed here: it should change with the publish |
+
+Run record for the 16 new tests (`crates/semanticant-examples/tests/readme_claims.rs`; the commit message of the first version
+says 14, there are 16). First ticket `b38odg09f` (raw 00:40:01Z, `1633ba2`) was a dud: the file did not compile (`CueKind` is not `Copy`), so
+control and every known-bad read UNVIABLE and proved nothing. Fixed at `c68e61c`. Ticket `bglt8gf15` (raw 00:41:15Z, worktree clean,
+`git status` printed): control GREEN (16 passed); each known-bad RED by name:
+M1 digit numbers +1 -> `the_quickstart_sentence_gives_the_dates_and_numbers_the_readme_names`;
+M2 pm hour not shifted -> `the_quantities_example_prints_what_its_comment_says`;
+M3 day-first year +1 -> `a_day_first_textual_date_is_found`;
+M4 window +1 -> `punctuation_counts_towards_the_window_and_a_comma_stays_in_the_scope`;
+M5 sentence-end ignored -> `scope_edges_follow_the_readme`;
+M6 terminators ignored -> `the_cue_example_finds_not_probably_and_never_with_the_scope_the_comment_shows`;
+M7 sharp s folds to s -> `the_sentence_example_splits_after_the_unlisted_period_only`;
+M8 convert divides by twice the factor -> `a_quantity_can_be_built_by_hand_and_converted` and `the_quantities_example_prints_what_its_comment_says`;
+M9 abbreviation merge one byte late -> `the_sentence_example_splits_after_the_unlisted_period_only`;
+R1 README without `docs/SPEC-STEP1.md` -> `the_files_the_readme_links_to_exist`;
+D1 pack cue `seems` removed -> `the_en_cue_pack_has_the_cues_the_readme_lists`;
+D2 `perhaps` window 4 and D3 `is absent` forward -> `cue_windows_and_directions_are_as_the_readme_says`;
+D4 terminator `yet` removed -> `the_terminators_are_the_six_the_readme_lists`;
+D6 a shipped pack with kind lexicon -> `no_pack_under_packs_has_kind_lexicon`.
+Pack-data known-bads rewrite the file and the checksum in `pack.toml`, so the pack still opens; they are restored by `git checkout`.
+D5 (litre factor 2 on one surface row) did not turn the base-id test red (another surface row keeps `l` a base unit; it turned
+the two conversion tests red instead). Second ticket `b27anuwy7` (raw 00:41:41Z, `c68e61c`, control GREEN 16): D7 a second base unit `pt`
+(volume, factor 1) added -> `the_base_unit_ids_are_the_six_the_readme_lists` RED; D8 a second file listed in the number-words pack
+-> `the_number_words_pack_lists_words_tsv` RED. All 16 tests are shown red on a known-bad.
+Not a test target: rows 1, 4, 13, 37, 43, 44 are hand checks, said in the table.
