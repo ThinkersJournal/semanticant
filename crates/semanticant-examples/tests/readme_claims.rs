@@ -2,7 +2,7 @@
 //! Claims the root README makes in prose and in code-block comments (docs/README-CLAIMS-root.md).
 //! The README's code blocks run as doctests but assert almost nothing; these tests assert what the prose says.
 use semanticant_core::LangTag;
-use semanticant_cues::{CueKind, CueRules, find_cues};
+use semanticant_cues::{CueKind, CueRules, Direction, find_cues};
 use semanticant_pack::Pack;
 use semanticant_text::{AbbreviationSet, FoldRules, Segmenter, UaxSegmenter, fold};
 use semanticant_value::{
@@ -207,7 +207,10 @@ fn the_cue_example_finds_not_probably_and_never_with_the_scope_the_comment_shows
     let cues: Vec<&str> = r.iter().map(|x| x.1.as_str()).collect();
     assert_eq!(cues, ["not", "probably", "never"]);
     let p = r.iter().find(|x| x.1 == "probably").unwrap();
-    assert_eq!((p.0, p.2.as_deref()), (CueKind::Hedge, Some("fine,")));
+    assert_eq!(
+        (p.0.clone(), p.2.as_deref()),
+        (CueKind::Hedge, Some("fine,"))
+    );
 }
 
 /// README: "the end token itself is left out, so `"be unwell."` gives the scope `be unwell`"; "a comma stays inside the
@@ -297,7 +300,6 @@ fn a_day_first_textual_date_is_found() {
 /// README: "punctuation tokens count towards the window" and "other punctuation, such as a comma, stays inside the scope".
 #[test]
 fn punctuation_counts_towards_the_window_and_a_comma_stays_in_the_scope() {
-    use semanticant_cues::{CueKind, CueRules, Direction};
     let rules = CueRules::new().with_cue("no", CueKind::Negation, Direction::Forward, 2, 1.0);
     let text = "no, a b c";
     let tokens = UaxSegmenter::default().tokens(text, &LangTag::parse("en").unwrap());
