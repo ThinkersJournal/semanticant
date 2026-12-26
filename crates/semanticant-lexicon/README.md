@@ -15,7 +15,7 @@ Standard library plus `semanticant-core` and `semanticant-pack`.
 Add `semanticant-lexicon = "0.2"`; everything is at the crate root, no feature flags.
 
 * `InMemoryInventory::from_pack(pack: &Pack) -> Result<InMemoryInventory, InventoryError>` reads a `kind = "lexicon"` pack.
-* `SenseInventory` trait: `senses(lemma: &str, &LangTag) -> Vec<SenseId>`, `relations(SenseId, &Relation) -> Vec<SenseId>`, `gloss(SenseId) -> Option<&str>`, `lemmas(SenseId) -> Vec<&str>`, `all_senses() -> Vec<SenseId>` (all take `&self`; none has a default). `SenseId` is a small id with no public constructor (it derives `Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`, `Hash`, `PartialOrd`, `Ord`); `InMemoryInventory::by_key(&str)` and `key(SenseId)` map to and from the pack's own keys. Your own `SenseInventory` can only return ids taken from an `InMemoryInventory`.
+* `SenseInventory` trait: `senses(lemma: &str, &LangTag) -> Vec<SenseId>`, `relations(SenseId, &Relation) -> Vec<SenseId>`, `gloss(SenseId) -> Option<&str>`, `lemmas(SenseId) -> Vec<&str>`, `all_senses() -> Vec<SenseId>` (all take `&self`; none has a default). `SenseId` is a small id (`SenseId::from_raw(u32)` makes one and `raw()` reads it back; it derives `Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`, `Hash`, `PartialOrd`, `Ord`); `InMemoryInventory::by_key(&str)` and `key(SenseId)` map to and from the pack's own keys.
 * `Measure<T: ?Sized>` has one method, `score(&self, a: &T, b: &T) -> Verdict<f64>`; calling it needs `use semanticant_lexicon::Measure`. Strings: `Levenshtein`, `DamerauLevenshtein`, `JaroWinkler`, `Dice` (unit structs, `Measure<str>`). Token sets: `Jaccard`, `Overlap`, `Containment` (unit structs, `Measure<BTreeSet<String>>`). Taxonomy: `PathSimilarity`, `WuPalmer`, `Resnik`, `Lin`, `JiangConrath`, `LeacockChodorow`, each a tuple struct wrapping `&dyn SenseInventory` (`WuPalmer(&inv)`), `Measure<SenseId>`; declared `X<'a>(pub &'a dyn SenseInventory)`, not `Clone` or `Copy`. Vectors: `Cosine(embedder)` implements `Measure<str>` for any `Embedder`, whose one method is `embed(&self, text: &str) -> Vec<f32>` (no `Send`/`Sync` bound; `&E` is not itself an `Embedder`).
 * Higher is more similar. The associated functions `Levenshtein::distance(a: &str, b: &str) -> usize` and `DamerauLevenshtein::distance` (same signature) give the raw edit distance.
 * `InventoryError` is the loading error type; `score` returns a `Verdict`, never a `Result`, with one `Reason`: `lexicon.{string,tokens,taxonomy}.<measure in snake_case>` (`PathSimilarity` is `path`; cosine is `lexicon.cosine`), or a failure id below.
@@ -27,5 +27,58 @@ Add `semanticant-lexicon = "0.2"`; everything is at the crate root, no feature f
 * Edge results: token sets are `BTreeSet<String>`; `Jaccard` and `Overlap` score 1 for two empty sets, `Overlap` 0 for one empty set, `Containment` is `|A∩B| / |A|` of the first argument (so an empty first set scores 1). String measures work on Unicode scalar values, case-sensitively, with no normalisation; `Dice` uses character bigrams and compares strings under 2 characters for equality; `JaroWinkler` uses scale 0.1, a prefix cap of 4 and boosts only when the Jaro score is at least 0.7. A `SenseId` from another inventory does not panic: out-of-range ids give `None` or an empty `Vec`, in-range ones silently return another sense's data. Taxonomy measures treat an out-of-range id as an isolated sense (0 against other ids). Edition 2024, Rust 1.88.
 
 Licence: MIT OR Apache-2.0.
+
+## Your own inventory
+
+`SenseId::from_raw(u32)` issues an id and `raw()` reads it back, so a `SenseInventory` can sit over a database or a service. The number is opaque:
+it means something only to the inventory that issued it. Answer an id you never issued with `None` or an empty `Vec`, not a panic.
+
+```rust
+use semanticant_core::LangTag;
+use semanticant_lexicon::{Measure, PathSimilarity, Relation, SenseId, SenseInventory};
+
+/// Stands in for a database table of (primary key, lemma, gloss, parent key).
+struct Db(Vec<(u32, &'static str, &'static str, Option<u32>)>);
+
+impl Db {
+    fn row(&self, s: SenseId) -> Option<&(u32, &'static str, &'static str, Option<u32>)> {
+        self.0.iter().find(|r| r.0 == s.raw())
+    }
+}
+
+impl SenseInventory for Db {
+    fn senses(&self, lemma: &str, lang: &LangTag) -> Vec<SenseId> {
+        let rows = self.0.iter().filter(|r| lang.as_str() == "en" && r.1 == lemma);
+        rows.map(|r| SenseId::from_raw(r.0)).collect()
+    }
+    fn relations(&self, sense: SenseId, rel: &Relation) -> Vec<SenseId> {
+        match rel {
+            Relation::Hypernym => self.row(sense).and_then(|r| r.3).map(SenseId::from_raw).into_iter().collect(),
+            Relation::Hyponym => {
+                let rows = self.0.iter().filter(|r| r.3 == Some(sense.raw()));
+                rows.map(|r| SenseId::from_raw(r.0)).collect()
+            }
+            _ => Vec::new(),
+        }
+    }
+    fn gloss(&self, sense: SenseId) -> Option<&str> {
+        self.row(sense).map(|r| r.2)
+    }
+    fn lemmas(&self, sense: SenseId) -> Vec<&str> {
+        self.row(sense).map(|r| r.1).into_iter().collect()
+    }
+    fn all_senses(&self) -> Vec<SenseId> {
+        self.0.iter().map(|r| SenseId::from_raw(r.0)).collect()
+    }
+}
+
+let db = Db(vec![(10, "animal", "a living thing", None), (20, "dog", "a canine", Some(10))]);
+let en = LangTag::parse("en").unwrap();
+let dog = db.senses("dog", &en)[0];
+assert_eq!(dog.raw(), 20);
+assert_eq!(PathSimilarity(&db).score(&dog, &dog).value, 1.0);
+assert_eq!(db.gloss(SenseId::from_raw(99)), None);
+```
+
 
 Worked, tested example: ["Comparing strings and looking up senses" in the repository README](https://github.com/ThinkersJournal/semanticant#readme) (it runs as a doctest in CI).

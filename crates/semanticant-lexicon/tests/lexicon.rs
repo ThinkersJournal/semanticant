@@ -484,3 +484,24 @@ fn wu_palmer_tie_goes_to_the_ancestor_with_the_smaller_summed_distance() {
     close(v.value, 0.5);
     assert_eq!(v.reasons[0].note, "lcs p at depth 3; edges to it 3 and 3");
 }
+
+#[test]
+fn a_raw_sense_id_the_inventory_never_issued_finds_nothing_and_does_not_panic() {
+    let i = InMemoryInventory::from_pack(&pack("lexicon", "a\ten\ta\tg\n", "")).unwrap();
+    for raw in [1, 2, u32::MAX] {
+        let s = SenseId::from_raw(raw);
+        assert_eq!(s.raw(), raw);
+        assert_eq!(i.gloss(s), None);
+        assert_eq!(i.key(s), None);
+        assert!(i.lemmas(s).is_empty());
+        assert!(i.relations(s, &Relation::Hypernym).is_empty());
+        for other in [id(&i, "a"), s] {
+            let _ = PathSimilarity(&i).score(&s, &other);
+            let _ = WuPalmer(&i).score(&s, &other);
+            let _ = Resnik(&i).score(&s, &other);
+            let _ = Lin(&i).score(&s, &other);
+            let _ = JiangConrath(&i).score(&s, &other);
+            let _ = LeacockChodorow(&i).score(&s, &other);
+        }
+    }
+}
