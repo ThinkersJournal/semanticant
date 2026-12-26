@@ -100,7 +100,7 @@ impl CueRules {
                 .collect(),
         }
     }
-    /// Add a cue. `window` is clamped to at least 1 and `strength` to `0.0..=1.0`. An empty phrase is ignored.
+    /// Add a cue. `window` is clamped to at least 1 and `strength` to `0.0..=1.0` (NaN becomes 0.0). An empty phrase is ignored.
     pub fn with_cue(
         mut self,
         phrase: &str,
@@ -116,7 +116,11 @@ impl CueRules {
                 kind,
                 direction,
                 window: window.max(1),
-                strength: strength.clamp(0.0, 1.0),
+                strength: if strength.is_nan() {
+                    0.0
+                } else {
+                    strength.clamp(0.0, 1.0)
+                },
             });
         }
         self

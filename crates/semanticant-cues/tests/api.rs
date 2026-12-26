@@ -769,3 +769,11 @@ fn cue_errors_display_names_their_payload() {
         "cues.tsv: data row 2: want 5 columns"
     );
 }
+
+#[test]
+fn with_cue_turns_a_nan_strength_into_zero() {
+    for (given, want) in [(f32::NAN, 0.0), (0.5, 0.5), (2.0, 1.0), (-1.0, 0.0)] {
+        let r = CueRules::new().with_cue("no", CueKind::Negation, Direction::Forward, 5, given);
+        assert_eq!(cues("no fever", &r)[0].value.strength, want, "{given}");
+    }
+}

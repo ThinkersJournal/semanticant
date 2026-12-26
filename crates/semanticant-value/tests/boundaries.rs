@@ -271,3 +271,29 @@ fn every_reason_of_a_found_value_points_at_its_span() {
         want(q[0].value.span, r, "walk 3 miles");
     }
 }
+
+#[test]
+fn a_spelled_number_beyond_decimal_range_is_skipped_and_does_not_panic() {
+    use semanticant_value::{NumberRules, WordKind, parse_numbers};
+    let r = NumberRules::new('.', &[','])
+        .with_word("big", WordKind::Unit(u32::MAX))
+        .with_word("huge", WordKind::Scale(u64::MAX))
+        .with_word("vast", WordKind::Scale(u64::MAX - 1));
+    assert_eq!(parse_numbers("big huge", &r).len(), 1);
+    assert!(parse_numbers("big huge big vast", &r).is_empty());
+}
+
+#[test]
+fn no_time_from_13_05_pm() {
+    assert!(parse_times("13:05 pm", &cal()).is_empty());
+}
+
+#[test]
+fn no_time_from_24_10_30() {
+    assert!(parse_times("24:10:30", &cal()).is_empty());
+}
+
+#[test]
+fn no_time_from_10_75_30() {
+    assert!(parse_times("10:75:30", &cal()).is_empty());
+}

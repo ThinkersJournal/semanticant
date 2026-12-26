@@ -31,16 +31,20 @@ impl Pack {
         let manifest = parse_manifest(&text)?;
         let mut files = HashMap::new();
         for entry in &manifest.files {
-            let path = dir.join(&entry.name);
-            let meta = std::fs::symlink_metadata(&path).map_err(|e| match e.kind() {
-                std::io::ErrorKind::NotFound => PackError::Missing(entry.name.clone()),
-                _ => PackError::Io {
-                    path: path.clone(),
-                    source: e,
-                },
-            })?;
-            if meta.file_type().is_symlink() {
-                return Err(PackError::Symlink(entry.name.clone()));
+            // Every component below `dir` is checked, so a linked subdirectory cannot lead outside the pack.
+            let mut path = dir.to_path_buf();
+            for part in entry.name.split('/') {
+                path.push(part);
+                let meta = std::fs::symlink_metadata(&path).map_err(|e| match e.kind() {
+                    std::io::ErrorKind::NotFound => PackError::Missing(entry.name.clone()),
+                    _ => PackError::Io {
+                        path: path.clone(),
+                        source: e,
+                    },
+                })?;
+                if meta.file_type().is_symlink() {
+                    return Err(PackError::Symlink(entry.name.clone()));
+                }
             }
             let bytes = std::fs::read(&path).map_err(|source| PackError::Io { path, source })?;
             files.insert(entry.name.clone(), bytes);

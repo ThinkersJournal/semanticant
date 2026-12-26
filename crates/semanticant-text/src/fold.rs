@@ -15,11 +15,13 @@ impl FoldRules {
         Self::default()
     }
     /// Replace `from` by `to` (applied before the default fold), e.g. Turkish `İ` -> `i`, `I` -> `ı`.
+    /// Under [`strip_marks`](Self::strip_marks) the whole result is NFC-composed, `to` included.
     pub fn with_override(mut self, from: char, to: &str) -> Self {
         self.overrides.insert(from, to.to_string());
         self
     }
-    /// Also drop combining marks (decomposes to NFD first, result is NFC).
+    /// Also drop combining marks. Overrides are looked up on the NFC form; each other character is then
+    /// decomposed, its marks dropped, and the whole result recomposed to NFC.
     pub fn strip_marks(mut self, yes: bool) -> Self {
         self.strip_marks = yes;
         self
@@ -30,26 +32,38 @@ impl FoldRules {
 /// (`ß`->`ss`, final sigma `ς`->`σ`, long s `ſ`->`s`), after any caller overrides.
 pub fn fold(text: &str, rules: &FoldRules) -> String {
     let mut out = String::with_capacity(text.len());
-    let src: Box<dyn Iterator<Item = char>> = if rules.strip_marks {
-        Box::new(text.nfd().filter(|c| !is_combining_mark(*c)))
-    } else {
-        Box::new(text.chars())
-    };
-    for c in src {
-        if let Some(r) = rules.overrides.get(&c) {
-            out.push_str(r);
-            continue;
+    if rules.strip_marks {
+        // Look overrides up on composed characters first: NFD would split `İ` before its override is looked up.
+        for c in text.nfc() {
+            if let Some(r) = rules.overrides.get(&c) {
+                out.push_str(r);
+                continue;
+            }
+            for d in std::iter::once(c).nfd().filter(|d| !is_combining_mark(*d)) {
+                fold_char(d, rules, &mut out);
+            }
         }
-        match c {
-            'ß' | 'ẞ' => out.push_str("ss"),
-            'ς' => out.push('σ'),
-            'ſ' => out.push('s'),
-            _ => out.extend(c.to_lowercase()),
+    } else {
+        for c in text.chars() {
+            fold_char(c, rules, &mut out);
         }
     }
     if rules.strip_marks {
         out.nfc().collect()
     } else {
         out
+    }
+}
+
+fn fold_char(c: char, rules: &FoldRules, out: &mut String) {
+    if let Some(r) = rules.overrides.get(&c) {
+        out.push_str(r);
+        return;
+    }
+    match c {
+        'ß' | 'ẞ' => out.push_str("ss"),
+        'ς' => out.push('σ'),
+        'ſ' => out.push('s'),
+        _ => out.extend(c.to_lowercase()),
     }
 }

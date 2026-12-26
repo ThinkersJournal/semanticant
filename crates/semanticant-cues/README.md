@@ -13,7 +13,7 @@ evaluated against an annotated corpus (BioScope, NegEx test sets); treat the win
 
 Add `semanticant-cues = "0.2"` (tokens come from `semanticant-text`, packs from `semanticant-pack`); everything is at the crate root, no feature flags.
 
-* `CueRules::from_pack(pack: &Pack) -> Result<CueRules, CueError>` reads a `kind = "cues"` pack; `CueRules::new()` plus `with_cue(phrase, CueKind, Direction, window: usize, strength: f32)`, `with_terminator(word)`, `with_pseudo(phrase)`, `with_ends(&[&str])` builds one in code (`window` is clamped to at least 1, `strength` to `0.0..=1.0`).
+* `CueRules::from_pack(pack: &Pack) -> Result<CueRules, CueError>` reads a `kind = "cues"` pack; `CueRules::new()` plus `with_cue(phrase, CueKind, Direction, window: usize, strength: f32)`, `with_terminator(word)`, `with_pseudo(phrase)`, `with_ends(&[&str])` builds one in code (`window` is clamped to at least 1, `strength` to `0.0..=1.0`; NaN becomes 0.0).
 * `find_cues(tokens: &[Token], rules: &CueRules) -> Vec<Verdict<Cue>>`; the `Token` type is `semanticant_text::Token` (public `span: Span`, `text: String`, `kind: TokenKind`).
 * `Cue { kind: CueKind, span: Span, scope: Option<Span>, strength: f32, suppressed: bool }`. `span` is the cue's byte range in the original text and `scope` the byte range it applies to. A cue inside a pseudo-cue match is returned with `suppressed: true`, not dropped; a pseudo-cue alone returns nothing.
 * `CueKind` is `Negation`, `Modality`, `Hedge` or `Other(String)`; `Direction` is `Forward`, `Backward` or `None`.

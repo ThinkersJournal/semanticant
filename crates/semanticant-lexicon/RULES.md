@@ -8,4 +8,4 @@ Each `hypernym` row also yields the inverse `hyponym` (and vice versa) automatic
 ## Reason ids (stable)
 `lexicon.string.levenshtein`, `lexicon.string.damerau_levenshtein`, `lexicon.string.jaro_winkler`, `lexicon.string.dice`, `lexicon.tokens.jaccard`, `lexicon.tokens.overlap`, `lexicon.tokens.containment`,
 `lexicon.taxonomy.path`, `lexicon.taxonomy.wu_palmer`, `lexicon.taxonomy.leacock_chodorow`, `lexicon.taxonomy.resnik`, `lexicon.taxonomy.lin`, `lexicon.taxonomy.jiang_conrath`, `lexicon.taxonomy.no_common_ancestor`,
-`lexicon.cosine`, `lexicon.cosine.zero_vector`, `lexicon.cosine.dimension_mismatch`.
+`lexicon.cosine`, `lexicon.cosine.zero_vector`, `lexicon.cosine.dimension_mismatch`, `lexicon.cosine.non_finite_vector`.

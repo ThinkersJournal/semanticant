@@ -8,7 +8,7 @@ pub trait Embedder {
 }
 
 /// Cosine similarity of two texts under a caller-supplied [`Embedder`], clamped to `[0, 1]`
-/// (negative cosines score 0). A zero vector or a length mismatch scores 0 with a reason saying so.
+/// (negative cosines score 0). A zero vector, a length mismatch or a NaN or infinite component scores 0 with a reason saying so.
 #[derive(Debug, Clone)]
 pub struct Cosine<E>(pub E);
 
@@ -35,6 +35,12 @@ impl<E: Embedder> Measure<str> for Cosine<E> {
             ));
         }
         let c = dot / (na * nb);
+        if !c.is_finite() {
+            return Verdict::new(0.0).because(Reason::new(
+                "lexicon.cosine.non_finite_vector",
+                "a vector holds a NaN or infinite component",
+            ));
+        }
         Verdict::new(c.clamp(0.0, 1.0))
             .because(Reason::new("lexicon.cosine", format!("cosine {c:.4}")))
     }

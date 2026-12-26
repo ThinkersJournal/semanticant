@@ -2,7 +2,7 @@
 
 Loads [SemanticAnt](https://github.com/ThinkersJournal/semanticant) data packs. A pack is a directory with `pack.toml` and the data files it lists
 (`Pack::file` gives the bytes, `Pack::text` UTF-8 text, `Pack::tsv` tab-separated rows; the loader has no JSON Lines reader). The loader parses the manifest, validates it (`semanticant_core::pack::Manifest::validate`: licence, source and
-credit required; no path escapes), reads each listed file and verifies its SHA-256 before handing out any bytes. Unlisted files in the directory are ignored; symlinks are refused.
+credit required; a listed name with `..` or an absolute path is refused), reads each listed file and verifies its SHA-256 before handing out any bytes. Unlisted files in the directory are ignored; a listed file that is a symlink, or is reached through a symlinked subdirectory of the pack directory (a Windows junction counts), is refused. The pack directory itself and `pack.toml` are not checked for links.
 
 ```toml
 schema = 1

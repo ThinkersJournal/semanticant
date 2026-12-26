@@ -303,13 +303,12 @@ pub(crate) fn scan_words(text: &str, rules: &NumberRules) -> Vec<(Span, Decimal,
             k = end + 1;
             continue;
         };
-        if let Ok(v) = i128::try_from(value) {
+        if let Some(v) = i128::try_from(value)
+            .ok()
+            .and_then(|v| Decimal::try_from_i128_with_scale(v, 0).ok())
+        {
             let span = Span::new(runs[start].0, runs[end].1).expect("ordered");
-            out.push((
-                span,
-                Decimal::from(v),
-                format!("{} number word(s)", end - start + 1),
-            ));
+            out.push((span, v, format!("{} number word(s)", end - start + 1)));
         }
         k = end + 1;
     }
