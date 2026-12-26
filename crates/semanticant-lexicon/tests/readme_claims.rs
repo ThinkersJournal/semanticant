@@ -130,3 +130,70 @@ fn the_linked_root_readme_section_exists() {
             .any(|l| l.trim() == "### Comparing strings and looking up senses")
     );
 }
+
+/// A lexicon pack with one unrelated sense per key.
+fn inventory(keys: &[&str]) -> InMemoryInventory {
+    use semanticant_core::pack::{FileEntry, Manifest, SCHEMA_VERSION, Sha256Hex};
+    let senses: String = keys
+        .iter()
+        .map(|k| format!("{k}\ten\t{k}\tgloss of {k}\n"))
+        .collect();
+    let files = [("senses.tsv", senses), ("relations.tsv", String::new())];
+    let manifest = Manifest {
+        name: "t".into(),
+        version: "1".into(),
+        kind: "lexicon".into(),
+        schema: SCHEMA_VERSION,
+        lang: None,
+        provenance: semanticant_core::Provenance {
+            source: "test".into(),
+            licence: "MIT".into(),
+            credit: "t".into(),
+            url: None,
+            retrieved: None,
+        },
+        files: files
+            .iter()
+            .map(|(n, b)| FileEntry {
+                name: (*n).into(),
+                sha256: Sha256Hex::parse(&semanticant_pack::sha256_hex(b.as_bytes())).unwrap(),
+            })
+            .collect(),
+    };
+    let data = files
+        .iter()
+        .map(|(n, b)| ((*n).to_string(), b.clone().into_bytes()))
+        .collect();
+    let pack = semanticant_pack::Pack::from_parts(manifest, data).unwrap();
+    InMemoryInventory::from_pack(&pack).unwrap()
+}
+
+/// README: "A `SenseId` from another inventory does not panic: out-of-range ids give `None` or an
+/// empty `Vec`, in-range ones silently return another sense's data. Taxonomy measures treat an
+/// out-of-range id as an isolated sense (0 against other ids)."
+#[test]
+fn a_sense_id_from_another_inventory_does_not_panic() {
+    let small = inventory(&["only"]);
+    let big = inventory(&["a", "b", "c"]);
+    let in_range = big.by_key("a").unwrap();
+    assert_eq!(small.gloss(in_range), Some("gloss of only"));
+    assert_eq!(small.lemmas(in_range), vec!["only"]);
+
+    let out = big.by_key("c").unwrap();
+    assert_eq!(small.gloss(out), None);
+    assert_eq!(small.key(out), None);
+    assert!(small.lemmas(out).is_empty());
+    assert!(small.relations(out, &Relation::Hypernym).is_empty());
+    let only = small.by_key("only").unwrap();
+    let measures: [(&str, &dyn Measure<SenseId>); 6] = [
+        ("path", &PathSimilarity(&small)),
+        ("wu_palmer", &WuPalmer(&small)),
+        ("resnik", &Resnik(&small)),
+        ("lin", &Lin(&small)),
+        ("jiang_conrath", &JiangConrath(&small)),
+        ("leacock_chodorow", &LeacockChodorow(&small)),
+    ];
+    for (name, m) in measures {
+        assert_eq!(m.score(&out, &only).value, 0.0, "{name}");
+    }
+}

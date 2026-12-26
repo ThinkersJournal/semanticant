@@ -3,7 +3,7 @@
 Scope: claims in the six crate READMEs not covered by the other `README-CLAIMS*.md`. README ref `80b8854`. Some claims are not listed here.
 Method: source at `80b8854` and tests read; nothing run. `file::test` is in that crate's `tests/`. File names in hand checks are in that crate's `src/` unless named; `ant-trace` is 0.1.1.
 
-Totals: **203 claims**: test 107, hand check 89, UNTESTED 5, contradicted 1, held for a maintainer decision 1.
+Totals: **203 claims**: test 109, hand check 89, UNTESTED 4, contradicted 1.
 
 ## Contradicted by the source
 
@@ -145,7 +145,7 @@ Incomplete, not counted: `YYYY-M[-D]` also takes `/` and `.`; "`pack.tsv` strips
 - L33 Dice short strings: boundaries::dice_names_the_short_string_rule_when_either_side_is_short
 - L34 boost only from Jaro 0.7: lexicon::jaro_winkler_gives_no_prefix_boost_below_jaro_0_7
 - L35 scale 0.1, prefix cap 4: hand check: strings.rs:147
-- L36 foreign SenseId behaviour: UNTESTED: no test builds two inventories
+- L36 foreign SenseId behaviour: lexicon::readme_claims::a_sense_id_from_another_inventory_does_not_panic
 
 ## value
 
@@ -192,6 +192,7 @@ Incomplete, not counted: `YYYY-M[-D]` also takes `/` and `.`; "`pack.tsv` strips
 - V41 parsers independent: hand check: numbers.rs:322
 - V42 longest unit, no overlap; dates likewise: hand check: units.rs:212, dates.rs:273
 - V43 file syntax rules: hand check: pack/src/pack.rs:96, numbers.rs:80
+- X2 numbers beyond `Decimal`'s range are skipped, digits and spelled: value::a_spelled_number_beyond_decimal_range_is_skipped_and_does_not_panic
 
 ## cues
 
