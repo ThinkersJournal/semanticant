@@ -2,6 +2,11 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
+## Unreleased
+
+- Docs: each `semanticant-*` README gains an "API at a glance" section from fresh-eyes reader trials (`docs/FRESH-EYES-ROUND-2.md`).
+- Manifest floors raised to the current releases: `sha2` 0.11.3, `toml` 1.2.3, `unicode-segmentation` 1.14.0 and `jiff` 1.1.1 (`Cargo.lock` already resolved them; workspace tests pass `--locked`, 35 ok lines, 0 failed). `unicode-segmentation` 1.14.0 moves its Unicode data from version 17.0.0 to 18.0.0, so word and sentence boundaries of `semanticant-text` can differ for characters added or re-classified in Unicode 18; no test pins a result for a character added in 18 (the tests use older characters such as U+1F600).
+
 ## 0.2.0 - 2026-12-26 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
 
 - **Breaking:** `Reason` and `Verdict` move to the shared `ant-trace` crate; `semanticant-core` re-exports them with `ByteRange`. `Reason::span` is `Option<ByteRange>` (no `slice`; see `UPGRADING.md`); `Reason::at` takes `impl Into<ByteRange>`; `impl From<Span> for ByteRange` added. Depends on `ant-trace` 0.1.1 from crates.io.

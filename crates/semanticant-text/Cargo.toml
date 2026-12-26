@@ -17,7 +17,7 @@ workspace = true
 [dependencies]
 semanticant-core = { version = "0.2.0", path = "../semanticant-core" }
 unicode-normalization = "0.1.26"
-unicode-segmentation = "1.13.3"
+unicode-segmentation = "1.14.0"
 
 [package.metadata.docs.rs]
 all-features = true
