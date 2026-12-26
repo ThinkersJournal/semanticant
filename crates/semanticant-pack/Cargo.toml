@@ -15,7 +15,7 @@ categories = ["text-processing", "parser-implementations"]
 workspace = true
 
 [dependencies]
-semanticant-core = { version = "0.1.0", path = "../semanticant-core" }
+semanticant-core = { version = "0.2.0", path = "../semanticant-core" }
 sha2 = "0.11.1"
 toml = "1.2.1"
 
