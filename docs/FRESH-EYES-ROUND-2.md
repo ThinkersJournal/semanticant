@@ -33,7 +33,8 @@ at most 5 rounds before a report to pm-ants) calls for round 4. The lane checked
 against the source (12): all matched the code. One label disagrees across rounds: `semanticant-text`
 round-3 gap 7 (`with_abbreviations` is an associated function) is REAL there and NOT-A-GAP in round 2.
 
-Before round 3 was adjudicated, four round-2 REAL gaps were found still open and were fixed (`228bcc9`).
+Before round 3 was adjudicated, four round-2 REAL gaps were found still open and were fixed (`228bcc9`). A later pass also corrected README sentences
+(cues terminators and ends are single tokens; `Direction::None` has no scope reason).
 
 Rounds 4 to 8 each read the READMEs after the previous round's fixes: 59, 39, 24, 17 and 14 verified
 REAL. The trial stopped at the cap of 8 rounds with 14 verified REAL, not 0. Of the round-8 14, 12 were
