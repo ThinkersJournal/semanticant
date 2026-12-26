@@ -75,9 +75,10 @@ fn every_rule_id_the_crate_emits_is_listed_in_rules_md() {
             let tail = &rest[i + 1..];
             let end = tail.find('"').unwrap();
             let id = &tail[..end];
-            if id
-                .chars()
-                .all(|c| c.is_ascii_lowercase() || c == '.' || c == '_')
+            if !id.ends_with(".tsv")
+                && id
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c == '.' || c == '_')
             {
                 ids.push(id.to_string());
             }
