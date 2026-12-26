@@ -23,3 +23,11 @@ is meant to pin it. The omission was found by a `grep` of `src/` against `RULES.
 | 13 | Pack format and reason ids are in `RULES.md` | `readme_claims::every_rule_id_the_crate_emits_is_listed_in_rules_md` |
 | 14 | Worked, tested example in the root README "Comparing strings and looking up senses" (runs as a doctest in CI) | `readme_claims::the_linked_root_readme_section_exists` (heading); that it runs: hand-checked, `semanticant-examples` includes the root README and `cargo test --workspace` runs it |
 | 15 | Licence: MIT OR Apache-2.0 | hand-checked: workspace `Cargo.toml` |
+
+Run record for the 4 new tests (`readme_claims.rs`; ticket `bbj2w37m1`, raw 00:29:56Z, worktree `cb7a7ca` clean,
+`git status` printed): control GREEN (4 passed). Known-bad each: the unfixed `RULES.md` (without
+`lexicon.string.damerau_levenshtein`) -> RED `every_rule_id_the_crate_emits_is_listed_in_rules_md` ("lexicon.string.damerau_levenshtein
+is emitted but not in RULES.md"), which settles the finding above; an extra `sha2` dependency -> RED
+`the_crate_depends_on_exactly_core_and_pack`; root README heading renamed -> RED `the_linked_root_readme_section_exists`.
+`string_and_token_scores_are_in_unit_range_and_carry_reasons` passed on the first run and has no known-bad run (it would need a measure
+that returns a score outside 0..=1).

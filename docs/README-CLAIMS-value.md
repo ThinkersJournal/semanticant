@@ -21,10 +21,20 @@ Tests: `crates/semanticant-value/tests/{value,boundaries,en_packs,readme_claims}
 | 13 | Not covered yet: fractions and ranges ("1/2", "3-5") | `value.rs::digit_numbers` ("pages 3-5" gives 3 and 5); `readme_claims::a_range_is_two_numbers_and_a_fraction_is_not_one_value` |
 | 14 | Not covered yet: two-digit years | `readme_claims::a_two_digit_year_is_not_read_as_a_year` |
 | 15 | Not covered yet: multipliers like "3 million" | `readme_claims::a_digit_number_followed_by_a_scale_word_is_not_multiplied` |
-| 16 | Compound units ("km/h") are just a surface form if the pack lists it | `readme_claims::a_compound_unit_is_not_read_unless_the_pack_lists_it` (the English pack lists none); the "if the pack lists it" half: `value.rs::unit_packs_are_validated` builds packs with arbitrary surfaces |
+| 16 | Compound units ("km/h") are just a surface form if the pack lists it | `readme_claims::a_compound_unit_is_not_read_unless_the_pack_lists_it` (the English pack lists none, and "5 km/h" yields no quantity at all) |
 | 17 | Numbers beyond `Decimal`'s range are skipped, not clamped | `value.rs::digit_numbers` ("beyond Decimal is skipped") |
 | 18 | Pack formats `number-words`, `units`, `calendar` (+ optional files) | `value.rs::number_word_packs_are_validated`, `unit_packs_are_validated`, `calendar_packs_are_validated`; `en_packs.rs::connectors_are_off_without_the_pack_row` |
 | 19 | Licence: MIT OR Apache-2.0 | hand-checked: workspace `Cargo.toml` |
 
 The six new tests were written from the README sentence, not from the code, and have not been run: the run
 record below says which held and which expectation was wrong.
+
+Run record for the 7 new tests (the text above said six; there are seven). `readme_claims.rs`, ticket `bbj2w37m1` (raw 00:29:56Z,
+`cb7a7ca`) then `bkxq74xa0` (raw 00:30:37Z, `6fcdf07`, `git status` printed clean, 11 passed with the four older tests).
+First run: the compound-unit test was RED on the control because it guessed "5 km/h" is the quantity "5 km"; the real result is that
+`parse_quantities("5 km/h")` returns NO quantity (printed: `quantities in "5 km/h": []`), so the test now asserts only that no quantity covers
+the whole of "5 km/h". Known-bad run: `RULES.md` `value.quantity` renamed -> RED `every_rule_id_the_crate_emits_is_listed_in_rules_md`.
+Passed with no known-bad run: `number_values_are_decimals`, `a_range_is_two_numbers_and_a_fraction_is_not_one_value`,
+`a_digit_number_followed_by_a_scale_word_is_not_multiplied`, `a_time_zone_is_not_part_of_the_time`, `a_two_digit_year_is_not_read_as_a_year`,
+`a_compound_unit_is_not_read_unless_the_pack_lists_it`: they assert today's documented limits, and their known-bad would be implementing the
+feature, so they are unproven as detectors. Row 16 now reads: the English pack gives no quantity for "5 km/h".

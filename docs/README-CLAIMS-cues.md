@@ -20,3 +20,11 @@ Tests: `crates/semanticant-cues/tests/{api,cues,en_pack,readme_claims}.rs`.
 | 13 | Format and reason ids are in `RULES.md` | `readme_claims::every_rule_id_the_crate_emits_is_listed_in_rules_md` |
 | 14 | Worked, tested example in the root README "Finding cues" (runs as a doctest in CI) | `readme_claims::the_linked_root_readme_section_exists` (heading); that it runs: hand-checked, `semanticant-examples` includes the root README and `cargo test --workspace` runs it |
 | 15 | Licence: MIT OR Apache-2.0 | hand-checked: workspace `Cargo.toml` |
+
+Run record for the 6 new tests (`readme_claims.rs`; ticket `bbj2w37m1`, raw 00:29:56Z, worktree `cb7a7ca` clean,
+`git status` printed): control GREEN (6 passed). Known-bad each: `RULES.md` `cues.scope.empty` renamed -> RED
+`every_rule_id_the_crate_emits_is_listed_in_rules_md`; `rules.rs` `window: window.max(1)` -> `+ 1` -> RED
+`the_scope_is_at_most_window_tokens`; root README heading renamed -> RED `the_linked_root_readme_section_exists`.
+The three scope-example tests (`no_cough_or_fever_scopes_both`, `but_ends_the_scope_only_when_it_is_a_listed_terminator`,
+`the_default_sentence_ends_include_the_ideographic_full_stop`) passed on the first run and have no known-bad run of their own:
+the window known-bad exercises the same scope code, but only `the_scope_is_at_most_window_tokens` went red, so these three are unproven as detectors.

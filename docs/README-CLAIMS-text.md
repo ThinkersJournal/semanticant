@@ -18,3 +18,9 @@ Tests: `crates/semanticant-text/tests/{api,text,readme_claims}.rs`.
 | 11 | Rule ids are in `RULES.md` | `readme_claims::every_rule_id_the_crate_emits_is_listed_in_rules_md` |
 | 12 | Worked, tested example in the root README "Splitting sentences and folding case" (runs as a doctest in CI) | `readme_claims::the_linked_root_readme_section_exists` (heading); that it runs: hand-checked, `crates/semanticant-examples/src/lib.rs` includes the root README and `cargo test --workspace` runs it |
 | 13 | Licence: MIT OR Apache-2.0 | hand-checked: workspace `Cargo.toml`; not a behaviour |
+
+Run record for the 3 new tests (`readme_claims.rs`; ticket `bbj2w37m1`, raw 00:29:56Z, worktree `cb7a7ca` clean,
+`git status` printed): control GREEN (3 passed). Known-bad each: `RULES.md` row `text.sentence.uax29` renamed -> RED
+`every_rule_id_the_crate_emits_is_listed_in_rules_md` ("text.sentence.uax29 is emitted but not in RULES.md");
+root README heading renamed -> RED `the_linked_root_readme_section_exists`. `unicode_segmentation_is_a_dependency` has
+no known-bad run (renaming the dependency would stop the crate compiling, which is not a red test).
