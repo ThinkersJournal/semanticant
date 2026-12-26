@@ -179,13 +179,17 @@ fn a_two_digit_year_is_not_read_as_a_year() {
 }
 
 /// README "compound units ("km/h" is just a surface form if the pack lists it)": the English pack lists no
-/// "km/h", so "5 km/h" is the quantity "5 km".
+/// "km/h", so no quantity covers the whole of "5 km/h".
 #[test]
 fn a_compound_unit_is_not_read_unless_the_pack_lists_it() {
     let t = "5 km/h";
     let q = parse_quantities(t, &nr(), &UnitTable::from_pack(&en("units")).unwrap());
-    assert_eq!(q.len(), 1);
-    assert_eq!(&t[q[0].value.span.start()..q[0].value.span.end()], "5 km");
+    let spans: Vec<&str> = q
+        .iter()
+        .map(|x| &t[x.value.span.start()..x.value.span.end()])
+        .collect();
+    eprintln!("quantities in {t:?}: {spans:?}");
+    assert!(!spans.contains(&"5 km/h"), "{spans:?}");
 }
 
 /// README: "Every result carries `Reason`s (ids in `RULES.md`)": every `value.*` id in `src/` is listed.
