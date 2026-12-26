@@ -1,7 +1,7 @@
 # semanticant-pack
 
 Loads [SemanticAnt](https://github.com/ThinkersJournal/semanticant) data packs. A pack is a directory with `pack.toml` and the data files it lists
-(`Pack::file` gives the bytes, `Pack::text` UTF-8 text, `Pack::tsv` tab-separated rows; the loader has no JSON Lines reader). The loader parses the manifest, validates it (`semanticant-core::pack::Manifest::validate`: licence, source and
+(`Pack::file` gives the bytes, `Pack::text` UTF-8 text, `Pack::tsv` tab-separated rows; the loader has no JSON Lines reader). The loader parses the manifest, validates it (`semanticant_core::pack::Manifest::validate`: licence, source and
 credit required; no path escapes), reads each listed file and verifies its SHA-256 before handing out any bytes. Unlisted files in the directory are ignored; symlinks are refused.
 
 ```toml
@@ -27,7 +27,7 @@ sha256 = "<64 lowercase hex>"
 Add `semanticant-pack = "0.2"`; everything is at the crate root (`use semanticant_pack::{Pack, PackError};`), no feature flags.
 
 * `Pack::open(dir: &Path) -> Result<Pack, PackError>`: loads and verifies the whole pack, or returns nothing.
-* `pack.manifest() -> &Manifest` (the `Manifest` type is in `semanticant-core::pack`), `pack.file(name: &str) -> Option<&[u8]>`, `pack.text(name) -> Option<&str>` (`None` if the file is unlisted or not UTF-8), `pack.tsv(name) -> Option<Vec<Vec<&str>>>` (one `Vec` of cells per line; blank lines and lines starting with `#` are skipped, a header row is returned like any other row).
+* `pack.manifest() -> &Manifest` (the `Manifest` type is in `semanticant_core::pack`), `pack.file(name: &str) -> Option<&[u8]>`, `pack.text(name) -> Option<&str>` (`None` if the file is unlisted or not UTF-8), `pack.tsv(name) -> Option<Vec<Vec<&str>>>` (one `Vec` of cells per line; blank lines and lines starting with `#` are skipped, a header row is returned like any other row).
 * `PackError` variants: `Io`, `Toml`, `Field`, `Invalid(CoreError)`, `Missing`, `Symlink`, `ChecksumMismatch`.
 * `sha256_hex(bytes: &[u8]) -> String` computes the lowercase hex digest of the raw bytes, which is what `sha256` in `pack.toml` must equal.
 * `Manifest` is not re-exported here: naming the type needs a direct `semanticant-core` dependency. `kind` is a free-form string (the loader does no routing; the consumer crate checks it), `lang` and `retrieved` are optional, `schema` must be 1.
