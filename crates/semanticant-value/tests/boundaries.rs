@@ -271,3 +271,10 @@ fn every_reason_of_a_found_value_points_at_its_span() {
         want(q[0].value.span, r, "walk 3 miles");
     }
 }
+
+#[test]
+fn a_rejected_time_leaves_no_time_from_its_trailing_digits() {
+    for text in ["13:05 pm", "24:10:30", "10:75:30"] {
+        assert!(parse_times(text, &cal()).is_empty(), "{text}");
+    }
+}

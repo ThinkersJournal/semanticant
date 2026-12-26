@@ -210,12 +210,13 @@ fn fold_strip_marks_dotted_capital_i_becomes_plain_i() {
 
 #[test]
 fn fold_override_with_strip_marks_sees_decomposed_chars() {
-    // 'é' decomposes to 'e' + mark before overrides run, so an override on 'é' never fires...
+    // an override on the composed letter is looked up before marks are stripped...
     let on_accented = FoldRules::new()
         .with_override('\u{e9}', "X")
         .strip_marks(true);
-    assert_eq!(fold("\u{e9}", &on_accented), "e");
-    // ...but one on the base letter does
+    assert_eq!(fold("\u{e9}", &on_accented), "X");
+    assert_eq!(fold("e\u{301}", &on_accented), "X");
+    // ...and one on the base letter applies after stripping
     let on_base = FoldRules::new().with_override('e', "X").strip_marks(true);
     assert_eq!(fold("\u{e9}", &on_base), "X");
 }

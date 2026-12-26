@@ -64,6 +64,9 @@ fn fold_default_and_overrides() {
         .with_override('I', "ı");
     assert_eq!(fold("İI", &tr), "iı");
     assert_ne!(fold("I", &r), fold("I", &tr));
+    // the override must still match when marks are stripped (NFD splits `İ`)
+    assert_eq!(fold("İI", &tr.clone().strip_marks(true)), "iı");
+    assert_eq!(fold("I\u{307}", &tr.strip_marks(true)), "i");
     let strip = FoldRules::new().strip_marks(true);
     assert_eq!(fold("Café Ångström", &strip), "cafe angstrom");
     assert_eq!(fold("Café", &r), "café");
