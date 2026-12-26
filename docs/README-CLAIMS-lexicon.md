@@ -29,5 +29,5 @@ Run record for the 4 new tests (`readme_claims.rs`; ticket `bbj2w37m1`, raw 00:2
 `lexicon.string.damerau_levenshtein`) -> RED `every_rule_id_the_crate_emits_is_listed_in_rules_md` ("lexicon.string.damerau_levenshtein
 is emitted but not in RULES.md"), which settles the finding above; an extra `sha2` dependency -> RED
 `the_crate_depends_on_exactly_core_and_pack`; root README heading renamed -> RED `the_linked_root_readme_section_exists`.
-`string_and_token_scores_are_in_unit_range_and_carry_reasons` passed on the first run and has no known-bad run (it would need a measure
-that returns a score outside 0..=1).
+`string_and_token_scores_are_in_unit_range_and_carry_reasons` passed on the first run. Second ticket `bpzedusry` (raw 00:31:57Z, worktree
+`7d649c3` clean; control GREEN, 4 passed): Levenshtein written as `2.0 - d/max` -> RED, "levenshtein(\"kitten\",\"sitting\") = 1.5714285714285714".

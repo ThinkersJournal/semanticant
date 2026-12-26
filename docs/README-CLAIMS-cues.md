@@ -25,6 +25,7 @@ Run record for the 6 new tests (`readme_claims.rs`; ticket `bbj2w37m1`, raw 00:2
 `git status` printed): control GREEN (6 passed). Known-bad each: `RULES.md` `cues.scope.empty` renamed -> RED
 `every_rule_id_the_crate_emits_is_listed_in_rules_md`; `rules.rs` `window: window.max(1)` -> `+ 1` -> RED
 `the_scope_is_at_most_window_tokens`; root README heading renamed -> RED `the_linked_root_readme_section_exists`.
-The three scope-example tests (`no_cough_or_fever_scopes_both`, `but_ends_the_scope_only_when_it_is_a_listed_terminator`,
-`the_default_sentence_ends_include_the_ideographic_full_stop`) passed on the first run and have no known-bad run of their own:
-the window known-bad exercises the same scope code, but only `the_scope_is_at_most_window_tokens` went red, so these three are unproven as detectors.
+The three scope-example tests passed on the first run. Second ticket `bpzedusry` (raw 00:31:57Z, worktree `7d649c3` clean, `git status`
+printed; control GREEN, 6 passed) gives each a known-bad, each RED by name: terminators ignored (`find.rs` `if false && rules.terminators...`)
+-> `but_ends_the_scope_only_when_it_is_a_listed_terminator`; the CJK full stop `\u{3002}` dropped from the default ends (`rules.rs`) ->
+`the_default_sentence_ends_include_the_ideographic_full_stop`; the scope also stopping at the word `or` (`find.rs`) -> `no_cough_or_fever_scopes_both`.
