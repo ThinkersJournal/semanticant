@@ -30,3 +30,9 @@ Test names come from the failing-test lines in the per-mutant logs of the rerun 
 ## Unviable
 
 14 mutants did not compile (`Default::default()` for types without `Default`). They are not counted as caught.
+
+## Rerun at the current source (2026-12-26)
+
+`cargo mutants -p semanticant-core --no-shuffle -j 1` over the whole crate, own target directory, started 2026-12-26T04:03:21Z on the branch at `f398541` (clean worktree; `git diff f398541 22fb725 -- 'crates/*/src'` is empty, so the mutated source is the same at `22fb725`). `--list` control: 112 mutants. Unmutated baseline 5 s build + 1 s test, limit 20 s (auto).
+
+Result: 112 mutants, 106 caught, 1 missed, 0 timeouts, 5 unviable (106 + 1 + 5 = 112). The one survivor is `pack.rs:103:9` (`||` to `&&` in `check_file_name`), the equivalent mutant already explained above. Since the first run the source changed only by removing `Reason` (moved to `ant-trace`) and adding six lines to `span.rs`, so this run covers the current core after the 0.2.0 change. Later commits that changed source in other crates: `semanticant-value` `dates.rs:266` only (rerun recorded in its file); `-text`, `-pack`, `-cues` and `-lexicon` source is identical to their recorded runs (`git diff 2a14c6d HEAD -- crates/semanticant-<crate>/src` is empty for each).

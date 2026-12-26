@@ -5,6 +5,7 @@ One version for the whole project. Pre-1.0: a breaking change bumps the second n
 ## Unreleased
 
 - Tests and docs only: a README claims census for the root README and for `semanticant-pack`, `-text`, `-cues`, `-lexicon` and `-value` (`docs/README-CLAIMS-*.md`, one row per behaviour sentence, each mapped to a test by name or to a stated hand check), 40 new tests in `tests/readme_claims.rs` files (each shown red on a known-bad, except the three limits listed as unproven in `docs/README-CLAIMS-value.md`), and `semanticant-lexicon/RULES.md` now lists the three reason ids it omitted (`lexicon.string.damerau_levenshtein`, `lexicon.taxonomy.leacock_chodorow`, `lexicon.taxonomy.jiang_conrath`).
+- Manifest floors raised to the current releases: `sha2` 0.11.3, `toml` 1.2.3, `unicode-segmentation` 1.14.0 and `jiff` 1.1.1 (`Cargo.lock` already resolved them; workspace tests pass `--locked`, 35 ok lines, 0 failed). `unicode-segmentation` 1.14.0 moves its Unicode data from version 17.0.0 to 18.0.0, so word and sentence boundaries of `semanticant-text` can differ for characters added or re-classified in Unicode 18; no test pins a result for a character added in 18 (the tests use older characters such as U+1F600). The `semanticant-*` READMEs also gain an "API at a glance" section from fresh-eyes reader trials (`docs/FRESH-EYES-ROUND-2.md`).
 
 ## 0.2.0 - 2026-12-26 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
 
