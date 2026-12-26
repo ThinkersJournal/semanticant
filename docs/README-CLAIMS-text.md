@@ -22,5 +22,7 @@ Tests: `crates/semanticant-text/tests/{api,text,readme_claims}.rs`.
 Run record for the 3 new tests (`readme_claims.rs`; ticket `bbj2w37m1`, raw 00:29:56Z, worktree `cb7a7ca` clean,
 `git status` printed): control GREEN (3 passed). Known-bad each: `RULES.md` row `text.sentence.uax29` renamed -> RED
 `every_rule_id_the_crate_emits_is_listed_in_rules_md` ("text.sentence.uax29 is emitted but not in RULES.md");
-root README heading renamed -> RED `the_linked_root_readme_section_exists`. `unicode_segmentation_is_a_dependency` has
-no known-bad run (renaming the dependency would stop the crate compiling, which is not a red test).
+root README heading renamed -> RED `the_linked_root_readme_section_exists`. `unicode_segmentation_is_a_dependency` first had
+no known-bad run (removing the dependency stops the crate compiling, which is not a red test). Ticket `bmeg1pmon` (raw 00:35:37Z, worktree
+`1bbc87e` clean, `git status` printed; control GREEN, 3 passed) quotes the key in `Cargo.toml` (`"unicode-segmentation" = "1.13.3"`, valid TOML, the crate
+still builds) -> RED `unicode_segmentation_is_a_dependency`.

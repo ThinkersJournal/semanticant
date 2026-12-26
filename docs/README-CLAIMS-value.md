@@ -34,7 +34,14 @@ Run record for the 7 new tests (the text above said six; there are seven). `read
 First run: the compound-unit test was RED on the control because it guessed "5 km/h" is the quantity "5 km"; the real result is that
 `parse_quantities("5 km/h")` returns NO quantity (printed: `quantities in "5 km/h": []`), so the test now asserts only that no quantity covers
 the whole of "5 km/h". Known-bad run: `RULES.md` `value.quantity` renamed -> RED `every_rule_id_the_crate_emits_is_listed_in_rules_md`.
-Passed with no known-bad run: `number_values_are_decimals`, `a_range_is_two_numbers_and_a_fraction_is_not_one_value`,
-`a_digit_number_followed_by_a_scale_word_is_not_multiplied`, `a_time_zone_is_not_part_of_the_time`, `a_two_digit_year_is_not_read_as_a_year`,
-`a_compound_unit_is_not_read_unless_the_pack_lists_it`: they assert today's documented limits, and their known-bad would be implementing the
-feature, so they are unproven as detectors. Row 16 now reads: the English pack gives no quantity for "5 km/h".
+The six tests that assert documented limits passed on the first run. Ticket `bmeg1pmon` (raw 00:35:37Z, worktree `1bbc87e` clean, `git status`
+printed; control GREEN, 11 passed) breaks four of them by making the parser handle the case, each RED by name:
+a hyphen after a digit read as a sign (`numbers.rs`, "3-5" -> 3, -5) -> `a_range_is_two_numbers_and_a_fraction_is_not_one_value`;
+digit numbers normalised (`r.value.normalize()`, "12.50" -> "12.5") -> `number_values_are_decimals`;
+a two-digit year accepted in day/month/year (`dates.rs`) -> `a_two_digit_year_is_not_read_as_a_year`;
+a following " UTC" folded into the time span (`dates.rs`) -> `a_time_zone_is_not_part_of_the_time`.
+Not broken, with the reason: (1) `a_digit_number_followed_by_a_scale_word_is_not_multiplied`: a multiplier needs a new pass that merges a digit
+number with the next scale-word number and builds a combined span and reason; that is tens of lines, not a break. (2)
+`a_compound_unit_is_not_read_unless_the_pack_lists_it`: red needs a quantity covering "5 km/h", i.e. a new unit grammar for "/"; and listing "km/h"
+in a pack copy changes the pack checksum, so the test would fail for another reason. (3) The fraction half of the range/fraction test ("1/2" not
+read as 0.5): only the range half was broken; a fraction parser is also new code. These two tests plus that half stay unproven as detectors. Row 16 now reads: the English pack gives no quantity for "5 km/h".
