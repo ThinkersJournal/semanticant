@@ -10,6 +10,8 @@ Rerun by name on this branch (`find.rs:(40:15|96:11)`, `53:40`, `rules.rs:77`, 7
 
 ## The 9 survivors of the first run
 
+Baseline and limit: the unmutated baseline passed without hanging (about 1 s test); limit 20 s (auto) in the first run, 120 s in the reruns, where all 4 timeouts still hung.
+
 | Mutant | Verdict | Argument |
 |---|---|---|
 | find.rs:33:13 (`<` to `<=` in `while p < content.len()`) | equivalent | At `p == content.len()` no cue can match, because `matches_at` needs `at + len <= low.len()` and empty phrases are ignored. The extra pass only does `p += 1` and the loop ends. |

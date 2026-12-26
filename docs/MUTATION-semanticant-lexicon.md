@@ -25,6 +25,8 @@ Tests added: `crates/semanticant-lexicon/tests/boundaries.rs` (7 tests). A rerun
 
 ## The timeout
 
+Baseline and limit: the unmutated baseline passed without hanging (1 s test); limit 20 s (auto) in the first run, 120 s in the rerun.
+
 strings.rs:128 `k += 1` to `k *= 1` in `jaro`: counted as detected only for the hang (a stuck index in `while !bm[k]`), limit 20 s against a 1 s baseline. 1 timeout, counted detected; baseline 1 s, limit 20 s in the first run and 120 s in the rerun, where it still hung.
 
 ## Rerun by name (120 s limit)
