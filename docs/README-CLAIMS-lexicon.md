@@ -4,7 +4,7 @@ One row per behaviour sentence of `crates/semanticant-lexicon/README.md`, at `or
 Tests: `crates/semanticant-lexicon/tests/{lexicon,boundaries,readme_claims}.rs`.
 Finding: `RULES.md` omitted three reason ids the crate emits (`lexicon.string.damerau_levenshtein`,
 `lexicon.taxonomy.leacock_chodorow`, `lexicon.taxonomy.jiang_conrath`); `readme_claims::every_rule_id_the_crate_emits_is_listed_in_rules_md`
-caught it by name on the unfixed file (to be shown red in the run record) and this branch adds the three ids to `RULES.md`.
+is meant to pin it. The omission was found by a `grep` of `src/` against `RULES.md` (read, not run as a test); this branch adds the three ids to `RULES.md`, and the run record must show the test red on the unfixed `RULES.md` before it counts.
 
 | # | README sentence (short) | Pinned by |
 |---|-------------------------|-----------|
