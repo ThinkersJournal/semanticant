@@ -24,8 +24,14 @@ Tests added: `crates/semanticant-value/tests/boundaries.rs` (15 tests).
 
 ## Timeouts
 
+Baseline and limit: the unmutated baseline passed without hanging (1 s test); limit 20 s (auto) in the full run, 120 s in the repeat. 19 of the 21 timeouts in the full run's count are shown below as repeated at 120 s; this record does not show a 120 s repeat for the other 2.
+
 Baseline 1 s test; cargo-mutants auto-set a 20 s limit. All 19 timeouts of the 2026-12-20 rerun were repeated at `--timeout 120` (45 mutants matched the filter: 10 caught, 16 unviable, 19 timeouts). Every one still hung at 120 s, 120 times the baseline, so they are hangs and not slow tests; all 19 count as detected.
 
 - Loop counter or non-advancing index: dates.rs:275 (`+=` to `-=`, `*=`), 506, 539, 547, 551; numbers.rs:130, 146, 168, 229, 314 (`+` to `-` and `*`: `k = end + 1` stalls when `end == k`).
 - Constant return that stops the scan advancing: dates.rs:225 `gate` and dates.rs:287 `date_at` (two) with `Some((0, vec![]))` or `Some((1, vec![]))`.
 - Trimming loop: units.rs:239 `-` to `/`.
+
+## Addendum: dates.rs:266 (2026-12-26)
+
+`dates.rs:266` is the only source line of this crate changed after `2a14c6d` (`Some(span)` to `Some(span.into())`). At `fe66947`, `cargo mutants -p semanticant-value -F 'dates\.rs:266:' --no-shuffle -j 1` (`--list` control: 1 mutant, `delete field span`): 1 caught, 0 missed, 0 unviable, 0 timeouts. Unmutated baseline 12 s build + 1 s test, limit 20 s (auto). The other mutants of `dates.rs` were not rerun.
