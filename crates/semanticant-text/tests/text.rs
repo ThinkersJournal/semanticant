@@ -53,6 +53,23 @@ fn normalise_matches_whole_string_on_ordinary_text() {
     }
 }
 
+fn turkish_stripping() -> FoldRules {
+    FoldRules::new()
+        .with_override('İ', "i")
+        .with_override('I', "ı")
+        .strip_marks(true)
+}
+
+#[test]
+fn fold_strip_marks_override_on_composed_dotted_i() {
+    assert_eq!(fold("İI", &turkish_stripping()), "iı");
+}
+
+#[test]
+fn fold_strip_marks_override_on_decomposed_dotted_i() {
+    assert_eq!(fold("I\u{307}", &turkish_stripping()), "i");
+}
+
 #[test]
 fn fold_default_and_overrides() {
     let r = FoldRules::new();
@@ -64,9 +81,6 @@ fn fold_default_and_overrides() {
         .with_override('I', "ı");
     assert_eq!(fold("İI", &tr), "iı");
     assert_ne!(fold("I", &r), fold("I", &tr));
-    // the override must still match when marks are stripped (NFD splits `İ`)
-    assert_eq!(fold("İI", &tr.clone().strip_marks(true)), "iı");
-    assert_eq!(fold("I\u{307}", &tr.strip_marks(true)), "i");
     let strip = FoldRules::new().strip_marks(true);
     assert_eq!(fold("Café Ångström", &strip), "cafe angstrom");
     assert_eq!(fold("Café", &r), "café");
