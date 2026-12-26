@@ -17,3 +17,12 @@ One row per sentence of `crates/semanticant-pack/README.md` that states behaviou
 | 10 | The TOML example (keys `schema`, `name`, `version`, `kind`, `lang`, `[provenance]` ..., `[[files]]`) is a real manifest | `readme_claims::the_readme_toml_example_is_a_valid_manifest_with_the_fields_it_shows` (reads the README block, fills the `<64 lowercase hex>` placeholder) |
 | 11 | "Worked, tested example ... (it runs as a doctest in CI)" in the root README | `readme_claims::the_linked_root_readme_section_exists` (heading present); that the section runs is hand-checked: `crates/semanticant-examples/src/lib.rs` includes the root README with `include_str!` and `cargo test --workspace` (CI) compiles and runs it |
 | 12 | Licence: MIT OR Apache-2.0 | hand-checked: `Cargo.toml` `license` field via workspace; not a behaviour |
+
+Run record for the 4 new tests (`readme_claims.rs`; ticket `bygj3fank`, raw 00:24:25Z, worktree `a6b131c` clean,
+`git status` printed; the pack files are the same as at `763ba56`): control GREEN (4 passed). Known-bad each:
+README `kind` key renamed -> RED (`a_changed_byte_means_no_pack_and_no_bytes`, `the_readme_example_opens_as_a_pack_once_its_file_exists`,
+`the_readme_toml_example_is_a_valid_manifest_with_the_fields_it_shows`); checksum comparison disabled in `pack.rs`
+-> RED (`a_changed_byte_means_no_pack_and_no_bytes`); root README heading renamed -> RED
+(`the_linked_root_readme_section_exists`). The README sentence "Unlisted files ... are ignored" changed to
+"served" stayed GREEN: no test reads that sentence, the behaviour is pinned by `pack.rs::from_parts_verifies_and_keeps_only_listed_files`
+(row 8) and the README prose is only checked by hand.
