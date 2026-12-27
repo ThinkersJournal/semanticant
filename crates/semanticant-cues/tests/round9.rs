@@ -104,6 +104,7 @@ fn terminator_and_end_cells_are_not_trimmed_but_cue_and_pseudo_phrases_are_split
     assert_eq!(scope(" but\n").as_deref(), Some("good but fine"));
     assert_eq!(scope("but \n").as_deref(), Some("good but fine"));
     // a padded cue phrase is split into words, so the padding does not matter
-    let r = CueRules::from_pack(&pack(&[("cues.tsv", " not \tnegation\tforward\t5\t1\n")])).unwrap();
+    let r =
+        CueRules::from_pack(&pack(&[("cues.tsv", " not \tnegation\tforward\t5\t1\n")])).unwrap();
     assert_eq!(cues(text, &r).len(), 1);
 }

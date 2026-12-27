@@ -171,7 +171,8 @@ fn string_and_token_measure_formulas() {
     assert!(close(Dice.score("aaa", "aa").value, 2.0 / 3.0));
     // Overlap divides by the smaller set, Jaccard by the union
     let a: std::collections::BTreeSet<String> = ["a", "b"].iter().map(|s| s.to_string()).collect();
-    let b: std::collections::BTreeSet<String> = ["a", "b", "c"].iter().map(|s| s.to_string()).collect();
+    let b: std::collections::BTreeSet<String> =
+        ["a", "b", "c"].iter().map(|s| s.to_string()).collect();
     assert!(close(Overlap.score(&a, &b).value, 1.0));
     assert!(close(Jaccard.score(&a, &b).value, 2.0 / 3.0));
     assert!(close(Containment.score(&a, &b).value, 1.0));
@@ -199,9 +200,15 @@ fn taxonomy_measure_formulas() {
     // Lin: 2 * IC(lcs) / (IC a + IC b)
     assert!(close(Lin(&i).score(&l1, &l2).value, ic(2.0)));
     // Jiang-Conrath: 1 / (1 + IC a + IC b - 2 * IC lcs)
-    assert!(close(JiangConrath(&i).score(&l1, &l2).value, 1.0 / (1.0 + 2.0 - 2.0 * ic(2.0))));
+    assert!(close(
+        JiangConrath(&i).score(&l1, &l2).value,
+        1.0 / (1.0 + 2.0 - 2.0 * ic(2.0))
+    ));
     // Leacock-Chodorow: 1 - ln(nodes on the shortest path) / ln(2 * deepest depth), here 3 and 3
-    assert!(close(LeacockChodorow(&i).score(&l1, &l2).value, 1.0 - 3f64.ln() / 6f64.ln()));
+    assert!(close(
+        LeacockChodorow(&i).score(&l1, &l2).value,
+        1.0 - 3f64.ln() / 6f64.ln()
+    ));
     assert!(close(LeacockChodorow(&i).score(&l1, &l1).value, 1.0));
 }
 
@@ -209,7 +216,11 @@ fn taxonomy_measure_formulas() {
 fn every_measure_is_symmetric_except_containment() {
     let i = chain();
     let id = |k: &str| i.by_key(k).unwrap();
-    let pairs = [(id("l1"), id("l2")), (id("l1"), id("root")), (id("mid"), id("l2"))];
+    let pairs = [
+        (id("l1"), id("l2")),
+        (id("l1"), id("root")),
+        (id("mid"), id("l2")),
+    ];
     let ms: Vec<Box<dyn Measure<SenseId> + '_>> = vec![
         Box::new(PathSimilarity(&i)),
         Box::new(WuPalmer(&i)),
@@ -225,15 +236,23 @@ fn every_measure_is_symmetric_except_containment() {
     }
     for (a, b) in [("night", "nacht"), ("ab", "abc"), ("martha", "marhta")] {
         assert_eq!(Levenshtein.score(a, b).value, Levenshtein.score(b, a).value);
-        assert_eq!(DamerauLevenshtein.score(a, b).value, DamerauLevenshtein.score(b, a).value);
+        assert_eq!(
+            DamerauLevenshtein.score(a, b).value,
+            DamerauLevenshtein.score(b, a).value
+        );
         assert_eq!(JaroWinkler.score(a, b).value, JaroWinkler.score(b, a).value);
         assert_eq!(Dice.score(a, b).value, Dice.score(b, a).value);
     }
-    let s = |v: &[&str]| -> std::collections::BTreeSet<String> { v.iter().map(|x| x.to_string()).collect() };
+    let s = |v: &[&str]| -> std::collections::BTreeSet<String> {
+        v.iter().map(|x| x.to_string()).collect()
+    };
     let (x, y) = (s(&["a", "b"]), s(&["b", "c", "d"]));
     assert_eq!(Jaccard.score(&x, &y).value, Jaccard.score(&y, &x).value);
     assert_eq!(Overlap.score(&x, &y).value, Overlap.score(&y, &x).value);
-    assert_ne!(Containment.score(&x, &y).value, Containment.score(&y, &x).value);
+    assert_ne!(
+        Containment.score(&x, &y).value,
+        Containment.score(&y, &x).value
+    );
 }
 
 #[test]
@@ -244,12 +263,19 @@ fn related_and_other_relations_have_no_inverse_but_synonym_and_antonym_are_symme
     assert_eq!(Relation::Antonym.inverse(), Some(Relation::Antonym));
     assert_eq!(Relation::Meronym.inverse(), Some(Relation::Holonym));
     let s = "a\ten\ta\t\nb\ten\tb\t\n";
-    let i = InMemoryInventory::from_pack(&pack("lexicon", s, "a\trelated\tb\na\tsimilar_to\tb\n")).unwrap();
+    let i = InMemoryInventory::from_pack(&pack("lexicon", s, "a\trelated\tb\na\tsimilar_to\tb\n"))
+        .unwrap();
     let (a, b) = (i.by_key("a").unwrap(), i.by_key("b").unwrap());
     assert_eq!(i.relations(a, &Relation::Related), vec![b]);
     assert!(i.relations(b, &Relation::Related).is_empty());
-    assert_eq!(i.relations(a, &Relation::Other("similar_to".into())), vec![b]);
-    assert!(i.relations(b, &Relation::Other("similar_to".into())).is_empty());
+    assert_eq!(
+        i.relations(a, &Relation::Other("similar_to".into())),
+        vec![b]
+    );
+    assert!(
+        i.relations(b, &Relation::Other("similar_to".into()))
+            .is_empty()
+    );
 }
 
 #[test]

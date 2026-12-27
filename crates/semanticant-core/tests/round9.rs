@@ -38,12 +38,18 @@ fn manifest() -> Manifest {
 fn error_payloads_are_the_whole_offending_input() {
     let mut m = manifest();
     m.provenance.retrieved = Some("2026-13-01".into());
-    assert_eq!(m.validate(), Err(CoreError::InvalidDate("2026-13-01".into())));
+    assert_eq!(
+        m.validate(),
+        Err(CoreError::InvalidDate("2026-13-01".into()))
+    );
     m.provenance.retrieved = Some("26-1-1".into());
     assert_eq!(m.validate(), Err(CoreError::InvalidDate("26-1-1".into())));
     let mut m = manifest();
     m.provenance.licence = "MIT OR".into();
-    assert_eq!(m.validate(), Err(CoreError::InvalidLicence("MIT OR".into())));
+    assert_eq!(
+        m.validate(),
+        Err(CoreError::InvalidLicence("MIT OR".into()))
+    );
     let mut m = manifest();
     m.files.push(m.files[0].clone());
     assert_eq!(m.validate(), Err(CoreError::DuplicateFile("a.tsv".into())));
