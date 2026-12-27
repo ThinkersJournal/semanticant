@@ -168,3 +168,28 @@ fn parsed_numbers_keep_the_scale_of_their_digits() {
     // equal as values whatever the scale
     assert_eq!(one("1.50"), one("1.5"));
 }
+
+#[test]
+fn an_omitted_offset_is_zero_and_a_conversion_result_is_normalised() {
+    use std::str::FromStr;
+    let table = |u_row: &str| {
+        UnitTable::from_pack(&pack(
+            "units",
+            "units.tsv",
+            &format!("b\tb\td\t1\nu\tu\td\t{u_row}\n"),
+        ))
+        .unwrap()
+    };
+    let q = |v: &str, unit: &str| Quantity {
+        value: Decimal::from_str(v).unwrap(),
+        unit: unit.into(),
+    };
+    let (without, with_zero) = (table("2"), table("2\t0"));
+    let a = convert(&q("5", "u"), "b", &without).unwrap().value;
+    let b = convert(&q("5", "u"), "b", &with_zero).unwrap().value;
+    assert_eq!(a, Decimal::from(10));
+    assert_eq!(a, b);
+    // the result is normalised: `1.50 b` to `b` is 1.5, with no trailing zero
+    let r = convert(&q("1.50", "b"), "b", &without).unwrap().value;
+    assert_eq!(r.to_string(), "1.5");
+}
