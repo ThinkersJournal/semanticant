@@ -240,3 +240,101 @@ fn from_parts_refuses_an_invalid_manifest() {
     f.insert("a.tsv".to_string(), b"x".to_vec());
     assert!(matches!(Pack::from_parts(m, f), Err(PackError::Invalid(_))));
 }
+
+/// Link directory `at` to `to`: a junction on Windows (no privilege needed), a symlink elsewhere.
+fn link_dir(at: &std::path::Path, to: &std::path::Path) {
+    #[cfg(windows)]
+    assert!(
+        std::process::Command::new("cmd")
+            .args(["/c", "mklink", "/J"])
+            .args([at, to])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(to, at).unwrap();
+}
+
+#[test]
+fn open_refuses_a_file_reached_through_a_linked_subdirectory() {
+    let root = tmp("linked-subdir");
+    let (dir, outside) = (root.join("pack"), root.join("outside"));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::create_dir_all(&outside).unwrap();
+    std::fs::write(outside.join("data.txt"), "abc").unwrap();
+    let toml = format!(
+        "schema = 1\nname = \"t\"\nversion = \"1\"\nkind = \"k\"\n[provenance]\nsource = \"s\"\nlicence = \"MIT\"\ncredit = \"c\"\n[[files]]\nname = \"sub/data.txt\"\nsha256 = \"{}\"\n",
+        sha256_hex(b"abc")
+    );
+    std::fs::write(dir.join("pack.toml"), toml).unwrap();
+    link_dir(&dir.join("sub"), &outside);
+    match Pack::open(&dir) {
+        Err(PackError::Symlink(name)) => assert_eq!(name, "sub/data.txt"),
+        other => panic!("expected Symlink, got {other:?}"),
+    }
+}
+
+#[test]
+fn open_refuses_a_file_reached_through_a_directory_symlink() {
+    let root = tmp("dirsym-subdir");
+    let (dir, outside) = (root.join("pack"), root.join("outside"));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::create_dir_all(&outside).unwrap();
+    std::fs::write(outside.join("data.txt"), "abc").unwrap();
+    let toml = format!(
+        "schema = 1\nname = \"t\"\nversion = \"1\"\nkind = \"k\"\n[provenance]\nsource = \"s\"\nlicence = \"MIT\"\ncredit = \"c\"\n[[files]]\nname = \"sub/data.txt\"\nsha256 = \"{}\"\n",
+        sha256_hex(b"abc")
+    );
+    std::fs::write(dir.join("pack.toml"), toml).unwrap();
+    #[cfg(windows)]
+    let made = std::os::windows::fs::symlink_dir(&outside, dir.join("sub"));
+    #[cfg(unix)]
+    let made = std::os::unix::fs::symlink(&outside, dir.join("sub"));
+    if let Err(e) = made {
+        eprintln!("SKIPPED: cannot create a directory symlink here: {e}");
+        return;
+    }
+    match Pack::open(&dir) {
+        Err(PackError::Symlink(name)) => assert_eq!(name, "sub/data.txt"),
+        other => panic!("expected Symlink, got {other:?}"),
+    }
+}
+
+fn write_one_file_pack(dir: &std::path::Path, manifest_at: &std::path::Path) {
+    std::fs::write(dir.join("data.txt"), "abc").unwrap();
+    let toml = format!(
+        "schema = 1\nname = \"t\"\nversion = \"1\"\nkind = \"k\"\n[provenance]\nsource = \"s\"\nlicence = \"MIT\"\ncredit = \"c\"\n[[files]]\nname = \"data.txt\"\nsha256 = \"{}\"\n",
+        sha256_hex(b"abc")
+    );
+    std::fs::write(manifest_at, toml).unwrap();
+}
+
+#[test]
+fn a_pack_directory_that_is_itself_a_link_opens() {
+    let root = tmp("linked-packdir");
+    let real = root.join("real");
+    std::fs::create_dir_all(&real).unwrap();
+    write_one_file_pack(&real, &real.join("pack.toml"));
+    link_dir(&root.join("pack"), &real);
+    assert!(Pack::open(&root.join("pack")).is_ok());
+}
+
+#[test]
+fn a_symlinked_pack_toml_is_followed() {
+    let root = tmp("linked-manifest");
+    let dir = root.join("pack");
+    std::fs::create_dir_all(&dir).unwrap();
+    let manifest = root.join("elsewhere.toml");
+    write_one_file_pack(&dir, &manifest);
+    #[cfg(windows)]
+    let made = std::os::windows::fs::symlink_file(&manifest, dir.join("pack.toml"));
+    #[cfg(unix)]
+    let made = std::os::unix::fs::symlink(&manifest, dir.join("pack.toml"));
+    if let Err(e) = made {
+        eprintln!("SKIPPED: cannot create a file symlink here: {e}");
+        return;
+    }
+    assert!(Pack::open(&dir).is_ok());
+}

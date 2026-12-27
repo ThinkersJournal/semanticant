@@ -19,7 +19,7 @@ pub enum PackError {
     Invalid(CoreError),
     /// A listed file is absent from the pack.
     Missing(String),
-    /// A listed file is a symlink, which packs may not use.
+    /// A listed file is a symlink, or is reached through a symlinked subdirectory; packs may not use either.
     Symlink(String),
     /// A listed file's bytes do not match its recorded SHA-256.
     ChecksumMismatch {

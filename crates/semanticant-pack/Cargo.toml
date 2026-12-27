@@ -15,9 +15,9 @@ categories = ["text-processing", "parser-implementations"]
 workspace = true
 
 [dependencies]
-semanticant-core = { version = "0.2.0", path = "../semanticant-core" }
-sha2 = "0.11.1"
-toml = "1.2.1"
+semanticant-core = { version = "0.2.1", path = "../semanticant-core" }
+sha2 = "0.11.3"
+toml = "1.2.3"
 
 [package.metadata.docs.rs]
 all-features = true

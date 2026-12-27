@@ -410,3 +410,77 @@ fn damerau_levenshtein_counts_a_swap_as_one_edit() {
     let v = DamerauLevenshtein.score("ab", "ba");
     assert_eq!(v.reasons[0].rule, "lexicon.string.damerau_levenshtein");
 }
+
+struct Fixed(f32);
+impl Embedder for Fixed {
+    fn embed(&self, t: &str) -> Vec<f32> {
+        if t == "x" {
+            vec![self.0, 1.0]
+        } else {
+            vec![1.0, 1.0]
+        }
+    }
+}
+
+#[test]
+fn cosine_of_a_non_finite_vector_scores_zero() {
+    for v in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        for (a, b) in [("x", "y"), ("y", "x"), ("x", "x")] {
+            let r = Cosine(Fixed(v)).score(a, b);
+            assert_eq!(r.value, 0.0, "{v} {a} {b}");
+            assert_eq!(r.reasons[0].rule, "lexicon.cosine.non_finite_vector");
+        }
+    }
+}
+
+// root r <- n1 <- n2 <- x; `a` has two hypernyms of unequal depth, r and x.
+fn two_depths() -> InMemoryInventory {
+    let senses = "r\ten\tr\tg\nn1\ten\tn1\tg\nn2\ten\tn2\tg\nx\ten\tx\tg\na\ten\ta\tg\n";
+    let rels =
+        "n1\thypernym\tr\nn2\thypernym\tn1\nx\thypernym\tn2\na\thypernym\tr\na\thypernym\tx\n";
+    InMemoryInventory::from_pack(&pack("lexicon", senses, rels)).unwrap()
+}
+
+#[test]
+fn wu_palmer_of_a_sense_with_itself_is_one_across_unequal_depths() {
+    let i = two_depths();
+    let a = id(&i, "a");
+    close(WuPalmer(&i).score(&a, &a).value, 1.0);
+}
+
+#[test]
+fn wu_palmer_stays_in_range_across_unequal_depths() {
+    let i = two_depths();
+    // lcs is x at depth 4, one edge from a and none from x
+    close(
+        WuPalmer(&i).score(&id(&i, "a"), &id(&i, "x")).value,
+        8.0 / 9.0,
+    );
+}
+
+#[test]
+fn wu_palmer_tie_goes_to_the_ancestor_with_the_smaller_summed_distance() {
+    // p (depth 3, 3 + 3 edges) and q (depth 4, 1 + 7 edges) both score 0.5; p has the smaller sum
+    let names = [
+        "r", "m", "p", "n1", "n2", "q", "a", "a1", "a2", "b", "b1", "b2", "c1", "c2", "c3", "c4",
+        "c5", "c6",
+    ];
+    let senses: String = names.iter().map(|n| format!("{n}\ten\t{n}\tg\n")).collect();
+    let chains: [&[&str]; 5] = [
+        &["p", "m", "r"],
+        &["q", "n2", "n1", "r"],
+        &["a", "a1", "a2", "p"],
+        &["b", "b1", "b2", "p"],
+        &["b", "c1", "c2", "c3", "c4", "c5", "c6", "q"],
+    ];
+    let mut rels: String = chains
+        .iter()
+        .flat_map(|c| c.windows(2))
+        .map(|w| format!("{}\thypernym\t{}\n", w[0], w[1]))
+        .collect();
+    rels.push_str("a\thypernym\tq\n");
+    let i = InMemoryInventory::from_pack(&pack("lexicon", &senses, &rels)).unwrap();
+    let v = WuPalmer(&i).score(&id(&i, "a"), &id(&i, "b"));
+    close(v.value, 0.5);
+    assert_eq!(v.reasons[0].note, "lcs p at depth 3; edges to it 3 and 3");
+}

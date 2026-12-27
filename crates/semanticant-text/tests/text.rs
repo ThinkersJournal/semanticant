@@ -53,6 +53,23 @@ fn normalise_matches_whole_string_on_ordinary_text() {
     }
 }
 
+fn turkish_stripping() -> FoldRules {
+    FoldRules::new()
+        .with_override('İ', "i")
+        .with_override('I', "ı")
+        .strip_marks(true)
+}
+
+#[test]
+fn fold_strip_marks_override_on_composed_dotted_i() {
+    assert_eq!(fold("İI", &turkish_stripping()), "iı");
+}
+
+#[test]
+fn fold_strip_marks_override_on_decomposed_dotted_i() {
+    assert_eq!(fold("I\u{307}", &turkish_stripping()), "i");
+}
+
 #[test]
 fn fold_default_and_overrides() {
     let r = FoldRules::new();

@@ -536,7 +536,8 @@ pub fn parse_times(text: &str, rules: &CalendarRules) -> Vec<Verdict<Found<TimeO
         });
         let (h24, end, rule, note) = if is_am || is_pm {
             if !(1..=12).contains(&hour) {
-                i += 1;
+                // skip the whole expression, so its minutes are not read as an hour
+                i = m_idx + 1;
                 continue;
             }
             let h = if is_am { hour % 12 } else { hour % 12 + 12 };
@@ -548,7 +549,7 @@ pub fn parse_times(text: &str, rules: &CalendarRules) -> Vec<Verdict<Found<TimeO
             continue;
         };
         if jiff::civil::Time::new(h24 as i8, minute as i8, second as i8, 0).is_err() {
-            i += 1;
+            i = end;
             continue;
         }
         let span = Span::new(t[i].start, t[end - 1].end).expect("ordered");

@@ -57,23 +57,34 @@ fn key_of(inv: &dyn SenseInventory, s: SenseId) -> String {
         .map_or_else(|| format!("#{}", s.0), |l| (*l).to_string())
 }
 
-/// Deepest common ancestor (ties: smaller summed distance, then lower id).
-fn common(inv: &dyn SenseInventory, a: SenseId, b: SenseId) -> Option<SenseId> {
+/// The common ancestor giving the highest Wu-Palmer score, as `(ancestor, its depth, edges from a, edges from b)`.
+/// Ties: smaller summed distance, then lower id.
+fn common(
+    inv: &dyn SenseInventory,
+    a: SenseId,
+    b: SenseId,
+) -> Option<(SenseId, usize, usize, usize)> {
     let (aa, ab) = (ancestors(inv, a), ancestors(inv, b));
-    let mut best: Option<(usize, usize, SenseId)> = None;
+    let mut best: Option<(f64, usize, SenseId, usize, usize, usize)> = None;
     for (s, da) in &aa {
         if let Some(db) = ab.get(s) {
             let dep = depth(inv, *s);
             let total = da + db;
-            let better = best.as_ref().is_none_or(|(bd, bt, bs)| {
-                dep > *bd || (dep == *bd && (total < *bt || (total == *bt && s.0 < bs.0)))
+            let score = wu_palmer(dep, *da, *db);
+            let better = best.as_ref().is_none_or(|(bv, bt, bs, ..)| {
+                score > *bv || (score == *bv && (total < *bt || (total == *bt && s.0 < bs.0)))
             });
             if better {
-                best = Some((dep, total, *s));
+                best = Some((score, total, *s, dep, *da, *db));
             }
         }
     }
-    best.map(|(_, _, s)| s)
+    best.map(|(_, _, s, dep, da, db)| (s, dep, da, db))
+}
+
+/// Wu and Palmer (1994): `2 * N3 / (N1 + N2 + 2 * N3)`, `N1` and `N2` the edges to the ancestor and `N3` its depth.
+fn wu_palmer(dep: usize, da: usize, db: usize) -> f64 {
+    2.0 * dep as f64 / (da + db + 2 * dep) as f64
 }
 
 fn none(rule: &'static str, inv: &dyn SenseInventory, a: SenseId, b: SenseId) -> Verdict<f64> {
@@ -89,7 +100,8 @@ fn none(rule: &'static str, inv: &dyn SenseInventory, a: SenseId, b: SenseId) ->
 
 /// `1 / (1 + d)` where `d` is the shortest path between the senses through a common ancestor (edges = hypernym links).
 pub struct PathSimilarity<'a>(pub &'a dyn SenseInventory);
-/// Wu-Palmer: `2 * depth(lcs) / (depth(a) + depth(b))` with the deepest common ancestor as `lcs`; depth counts a root as 1.
+/// Wu-Palmer: `2 * depth(lcs) / (edges(a, lcs) + edges(b, lcs) + 2 * depth(lcs))`, with `lcs` the common ancestor that
+/// gives the highest score; depth counts a root as 1. In `[0, 1]`; a sense with itself scores 1.
 pub struct WuPalmer<'a>(pub &'a dyn SenseInventory);
 /// Resnik: intrinsic information content of the most informative common ancestor. Range `[0, 1]` with intrinsic IC.
 pub struct Resnik<'a>(pub &'a dyn SenseInventory);
@@ -119,16 +131,13 @@ impl Measure<SenseId> for WuPalmer<'_> {
         let inv = self.0;
         match common(inv, *a, *b) {
             None => none("lexicon.taxonomy.no_common_ancestor", inv, *a, *b),
-            Some(lcs) => {
-                let (dl, da, db) = (depth(inv, lcs), depth(inv, *a), depth(inv, *b));
-                Verdict::new(2.0 * dl as f64 / (da + db) as f64).because(Reason::new(
-                    "lexicon.taxonomy.wu_palmer",
-                    format!(
-                        "lcs {} at depth {dl}; depths {da} and {db}",
-                        key_of(inv, lcs)
-                    ),
-                ))
-            }
+            Some((lcs, dl, da, db)) => Verdict::new(wu_palmer(dl, da, db)).because(Reason::new(
+                "lexicon.taxonomy.wu_palmer",
+                format!(
+                    "lcs {} at depth {dl}; edges to it {da} and {db}",
+                    key_of(inv, lcs)
+                ),
+            )),
         }
     }
 }

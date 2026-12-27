@@ -2,6 +2,21 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
+## 0.2.1 - 2026-12-27 (allocated by pm-assist; fixes and docs, not breaking)
+
+- Docs: each `semanticant-*` README gains an "API at a glance" section from fresh-eyes reader trials (`docs/FRESH-EYES-ROUND-2.md`).
+- Manifest floors raised to the current releases: `sha2` 0.11.3, `toml` 1.2.3, `unicode-segmentation` 1.14.0 and `jiff` 1.1.1 (`Cargo.lock` already resolved them; workspace tests pass `--locked`, 35 ok lines, 0 failed). `unicode-segmentation` 1.14.0 moves its Unicode data from version 17.0.0 to 18.0.0, so word and sentence boundaries of `semanticant-text` can differ for characters added or re-classified in Unicode 18; no test pins a result for a character added in 18 (the tests use older characters such as U+1F600).
+- `semanticant-text`: a `fold` override applies under `strip_marks(true)`, including one keyed on a composed character; the whole result is NFC-composed, the override's text included.
+- `semanticant-value`: `parse_times` returns no time for an out-of-range time such as `13:05 pm` or `24:10:30`.
+- `semanticant-value`: `parse_numbers` skips a spelled number whose total is outside `Decimal`'s range.
+- `semanticant-lexicon`: `WuPalmer` scores are in `[0, 1]`, and a sense with itself scores 1.
+- `semanticant-lexicon`: `Cosine` scores 0 with `lexicon.cosine.non_finite_vector` for a NaN or infinite component.
+- `semanticant-cues`: `CueRules::with_cue` stores a NaN strength as 0.0.
+- `semanticant-pack`: `Pack::open` returns `Symlink` for a listed file that is a symlink or is reached through a symlinked subdirectory.
+- `semanticant-pack`: The earlier wording ("no path escapes", "symlinks are refused") was incorrect; it now says a listed name with `..` or an absolute path is refused, as is a listed file that is a symlink or reached through a symlinked subdirectory; `pack.toml` and the pack directory are not checked.
+- `semanticant-core`: The earlier wording ("Reason rule ids are listed in `RULES.md`") was incorrect; it now says `RULES.md` has the rule-id convention and each tool crate lists its ids in its own.
+- `semanticant-text`: The earlier wording ("Every span is a byte range into the ORIGINAL text") was incorrect; it now says every span is a byte range, and can be mapped back to the original text after normalisation.
+
 ## 0.2.0 - 2026-12-26 (allocated by pm-assist; Breaking: pre-1.0 minor bump)
 
 - **Breaking:** `Reason` and `Verdict` move to the shared `ant-trace` crate; `semanticant-core` re-exports them with `ByteRange`. `Reason::span` is `Option<ByteRange>` (no `slice`; see `UPGRADING.md`); `Reason::at` takes `impl Into<ByteRange>`; `impl From<Span> for ByteRange` added. Depends on `ant-trace` 0.1.1 from crates.io.
