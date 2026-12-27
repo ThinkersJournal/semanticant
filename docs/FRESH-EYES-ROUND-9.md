@@ -16,24 +16,32 @@ saw and the crate source, and gave each REAL a kind.
 
 | Crate | Reader raw | REAL | NOT-A-GAP | DUPLICATE | GUESS-OPEN |
 |-------|-----------|------|-----------|-----------|------------|
-| core | 57 | 0 | 54 | 3 | 0 |
+| core | 57 | 1 | 52 | 4 | 0 |
 | text | 46 | 2 | 43 | 1 | 0 |
 | pack | 48 | 3 | 40 | 2 | 3 |
 | lexicon | 36 | 4 | 31 | 1 | 0 |
 | value | 45 | 4 | 40 | 1 | 0 |
 | cues | 45 | 2 | 42 | 1 | 0 |
-| **all** | **277** | **15** | 250 | 9 | 3 |
+| **all** | **277** | **16** | 248 | 10 | 3 |
 
-Each row adds up to its raw count; 15 + 250 + 9 + 3 = 277. REAL by crate in the order of the
-round-8 row (core/text/pack/lexicon/value/cues): 0/2/3/4/4/2 (round 8: 0/3/2/2/4/3, total 14).
+Each row adds up to its raw count; 16 + 248 + 10 + 3 = 277. REAL by crate in the order of the
+round-8 row (core/text/pack/lexicon/value/cues): 1/2/3/4/4/2 (round 8: 0/3/2/2/4/3, total 14). The core row is the
+second adjudication: the first read a sibling `ant-trace` checkout and gave 0 REAL; the second used the published
+`ant-trace` 0.1.1 source (unpacked from crates.io into its own empty directory), found no README statement
+contradicted by it, and found one REAL (core 50).
 
-REAL by kind: BEHAVIOUR 7, DERIVE/TRAIT 4, ERROR 2, SIGNATURE 1, EXAMPLE 1 (total 15).
+REAL by kind: BEHAVIOUR 8, DERIVE/TRAIT 4, ERROR 2, SIGNATURE 1, EXAMPLE 1 (total 16).
 
-The stop rule (0 verified REAL, or two equal counts of the same kind) is not met: 15 is not 0, and
+Round 8 by kind: its record keeps counts per crate (0/3/2/2/4/3 = 14) but not the 14 gaps, so a tally by kind cannot be
+read from it. From the diff of its fixes (`8bf7992`, 12 of the 14) the lane classes them roughly as BEHAVIOUR 10,
+NAME 1, SIGNATURE 1; the 2 held gaps are not named anywhere. That is the lane's reading of a diff, so the two rounds
+compare only loosely.
+
+The stop rule (0 verified REAL, or two equal counts of the same kind) is not met: 16 is not 0, and
 round 8 was not tallied by kind. The cap of 8 rounds was already reached, so this is a read of the
 fixes and nothing more; the README fixes below are not yet made.
 
-## The 15 REAL
+## The 16 REAL
 
 | Crate | # | Kind | Gap |
 |-------|---|------|-----|
@@ -50,24 +58,34 @@ fixes and nothing more; the README fixes below are not yet made.
 | value | 34 | DERIVE/TRAIT | `Send`/`Sync` of the rules and table types |
 | value | 37 | BEHAVIOUR | a digit span includes its leading sign; a sign after an alphanumeric is not taken (`x-5`) |
 | value | 41 | BEHAVIOUR | case-insensitive matching uses Unicode `to_lowercase`, not ASCII only |
-| cues | 21 | BEHAVIOUR | when `cues.scope.empty` and when `cues.scope.text_edge` is the reason of an empty scope |
+| cues | 21 | BEHAVIOUR | when `cues.scope.empty` and when `cues.scope.text_edge` is the reason of an empty scope (`text_edge` for a `Backward` cue on the first token, `find.rs:73-80`; `empty` from `scan()` otherwise) |
+| core | 50 | BEHAVIOUR | two empty spans never overlap, even equal ones; an empty span at the end of another does not overlap it |
 | cues | 43 | DERIVE/TRAIT | `Send`/`Sync` of `CueRules` |
 
-The lane checked five of these against the README text and the source (text 7, value 41, value 37's
-README side, cues 21, lexicon 12): the README does not state each, and `FoldRules` derives `Default`
-(`fold.rs:6`) and `semanticant-value` lowercases with `to_lowercase` (`dates.rs:55`). The other ten
-are the adjudicators' labels, not re-read by the lane.
+The lane checked each of the 16 against the README text and the source or a test: `Send`/`Sync` (text 31, value 34,
+cues 43) by a compile-time assertion that passes; the others by reading the source or by a test that passes
+(`round9.rs` in each crate) and fails under a mutation of the behaviour it pins (below). One earlier claim of the lane
+was wrong and is retracted: it first read cues 21 as a README error (the README said `empty` or `text_edge`, which
+is true); `find.rs:73-80` gives a `Backward` cue on the first token `text_edge` without a scope.
+
+## Fixes (branch `readme-fixes-r9`)
+
+One README sentence per gap and one test file per crate (`crates/semanticant-<crate>/tests/round9.rs`). Red first:
+each behaviour and error test was run against a copy with one mutation applied and failed there (core `overlaps`
+`<` to `<=`; text `strip_marks` condition negated; pack `url` key dropped, `InvalidLicence` payload emptied, `WITH` removed;
+lexicon `BadLang` payload emptied, Lin scaled by 1.9; value months lowercased as ASCII, quantity span start moved, `+`
+dropped from the sign list; cues first-token `text_edge` renamed). The `Send`/`Sync` and object-safety tests are
+compile-time claims with no mutation.
 
 ## What this round does not establish
 
 - The reader and adjudicator reports are model output. The gap lists the adjudicators saw are the
   lane's one-line paraphrase of each reader's report (the reader's full wording is not kept), so a
   label is a label on the paraphrase.
-- The core adjudicator could not read `ant-trace` 0.1.1 (not in the cargo registry on this machine)
-  and read a sibling checkout of unknown version for core gaps 4, 15, 16, 34, 38 and 46; the lexicon
-  adjudicator did not check `Verdict`'s derives either. Core's 0 REAL rests partly on that.
+- The first core adjudication read a sibling `ant-trace` checkout of unknown version; it was redone against the
+  published 0.1.1 source (see the counts). The lexicon adjudicator did not check `Verdict`'s derives.
 - Round 9's raw counts (277) are not comparable with round 8's (64): the readers were told to list
   every guess and returned far longer lists, most of which the README already answers.
 - Three pack gaps are GUESS-OPEN (34 kinds used by other crates, 36 `abbr.tsv` layout, 42 BOM in
   `pack.toml` depends on the `toml` crate).
-- 15 of the 277 are REAL; the README fixes for them are not made in this file's commit.
+- 16 of the 277 are REAL. Round 10 (a read of these fixes) is not yet run.
