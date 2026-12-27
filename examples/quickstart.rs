@@ -7,4 +7,5 @@ fn main() {
     for n in parse_numbers("one hundred and twenty-three apples", &rules) {
         println!("{}", n.value.value);
     }
+    // prints: 123
 }
