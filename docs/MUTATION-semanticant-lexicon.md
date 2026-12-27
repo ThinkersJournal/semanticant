@@ -23,6 +23,8 @@ about 100 times the baseline test time (the "1 s" is the test alone; a hang is t
 - `strings.rs:66:37`: caught. In the rerun the test run failed in 1.0 s (exit 101), a real test failure. The first run's timeout at 20 s was therefore not a hang: the mutant was never run to completion that time (cause not measured; the run shared the machine with other builds). Counted as caught from the rerun, not from the first run.
 - `strings.rs:128:19`: timed out again, at 120.06 s against a 1.2 s baseline test. A hang, counted as detected (the hang is the mutant's effect, not a test result).
 
+Tally of the 2 first-run timeouts: 1 undetermined in the first run (`66:37`, cause not measured) and then caught by the rerun; 1 detected as a hang (`128:19`, 120.06 s against a 1.2 s baseline test).
+
 ### The 2 missed: equivalent, reasoned, not proven
 
 - `strings.rs:103:21`, `||` to `&&` in `jaro`: both-empty input already returned 1.0 at line 100. With `&&`, one empty input skips the guard, the match loops find nothing, and `matches == 0` (about line 121) returns 0.0, the value the guard returned. No input observes it. Reasoned from the source; no test shows it.
