@@ -1,8 +1,8 @@
 name = "SemanticAnt"
-sentence = "Semantics tools: text, packs, similarity, numbers, dates and negation cues, with a reason on every result."
+sentence = "Reads numbers, dates and units from text, finds negation and hedge cues (words like \"not\" and the words they reach over) and scores how similar two words or senses are; each result carries a reason, and the language data comes in downloadable, checksummed data packs."
 status = "ready"
 install_url = "https://crates.io/crates/semanticant-value"
 install_snippet = "cargo add semanticant-value semanticant-pack"
 docs = "https://github.com/ThinkersJournal/semanticant"
 example_path = "examples/quickstart.rs"
-example_lines = [2, 10]
+example_lines = [2, 11]
