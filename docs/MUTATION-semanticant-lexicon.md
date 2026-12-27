@@ -11,12 +11,17 @@ target directory. Unmutated baseline 32 s build + 3 s test; cargo-mutants set a 
 
 ### Timeouts
 
-The 4 non-caught, non-unviable mutants (2 missed + 2 timeouts) were rerun with `--iterate --timeout 120`. The
-unmutated baseline of that rerun was 24 s build + 1 s test and passed (it never hung), so the 120 s limit is 120 times
-the baseline test time. Result: 2 missed, 1 caught, 1 timeout.
+The 2 timeouts of the first run, both in `strings.rs` (`66:37` is line 66, column 37): `66:37` (`-` to `+` in
+`DamerauLevenshtein::distance`, 11 s build, hit the 20 s limit) and `128:19` (`+=` to `*=` in `jaro`, 3 s build, hit the
+20 s limit). The first run's unmutated baseline was timed once: 32 s build + 3 s test.
 
-- `strings.rs:66:37` (`-` to `+` in `DamerauLevenshtein::distance`): caught at the long limit, so it was slow, not a hang, and a test fails it. Detected.
-- `strings.rs:128:19` (`+=` to `*=` in `jaro`): hung again at 120 s against a 1 s baseline test. Detected as a hang (the mutant's effect, not a test result).
+The 4 non-caught, non-unviable mutants (2 missed + 2 timeouts) were rerun with `--iterate --timeout 120`. That
+command's own unmutated baseline was timed once as well: 24.6 s build + 1.2 s test, passed, so the 120 s limit is
+about 100 times the baseline test time (the "1 s" is the test alone; a hang is the mutant's loop, not the test). Result:
+2 missed, 1 caught, 1 timeout.
+
+- `strings.rs:66:37`: caught. In the rerun the test run failed in 1.0 s (exit 101), a real test failure. The first run's timeout at 20 s was therefore not a hang: the mutant was never run to completion that time (cause not measured; the run shared the machine with other builds). Counted as caught from the rerun, not from the first run.
+- `strings.rs:128:19`: timed out again, at 120.06 s against a 1.2 s baseline test. A hang, counted as detected (the hang is the mutant's effect, not a test result).
 
 ### The 2 missed: equivalent, reasoned, not proven
 
