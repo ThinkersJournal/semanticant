@@ -120,3 +120,31 @@ fn sha256_hex_takes_bytes_and_returns_a_string() {
     let h: String = sha256_hex(b"abc");
     assert_eq!(h.len(), 64);
 }
+
+#[test]
+fn crlf_rows_load_like_lf_rows() {
+    let senses = "a\ten\tx|y\tg\r\nb\ten\tz\t\r\n";
+    let rels = "a\thypernym\tb\r\n";
+    let lf = InMemoryInventory::from_pack(&pack(
+        "lexicon",
+        &senses.replace("\r\n", "\n"),
+        &rels.replace("\r\n", "\n"),
+    ))
+    .unwrap();
+    let crlf = InMemoryInventory::from_pack(&pack("lexicon", senses, rels)).unwrap();
+    let (a, b) = (id(&crlf, "a"), id(&crlf, "b"));
+    assert_eq!(crlf.gloss(a), Some("g"));
+    assert_eq!(crlf.gloss(b), None);
+    assert_eq!(crlf.lemmas(a), vec!["x", "y"]);
+    assert_eq!(crlf.relations(a, &Relation::Hypernym), vec![b]);
+    assert_eq!(crlf.gloss(id(&lf, "a")), crlf.gloss(a));
+}
+
+#[test]
+fn a_verdict_of_f64_compares_with_partial_eq() {
+    let i = inv();
+    let (d, c) = (id(&i, "dog"), id(&i, "cat"));
+    let m = WuPalmer(&i);
+    assert_eq!(m.score(&d, &c), m.score(&d, &c));
+    assert_ne!(m.score(&d, &c), m.score(&d, &d));
+}
