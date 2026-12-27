@@ -1,5 +1,30 @@
 # Mutation record: semanticant-lexicon
 
+## Run of 2026-12-26 at `00cd0ee` (0.2.0 branch, after the range fixes)
+
+`cargo mutants -p semanticant-lexicon --no-shuffle -j 1`, worktree clean at `00cd0eea3c30ec3a04768f87f677ab1047f1a08b`, own
+target directory. Unmutated baseline 32 s build + 3 s test; cargo-mutants set a 20 s limit.
+
+### Counts
+
+457 mutants: 329 caught, 2 missed, 124 unviable, 2 timeouts (329 + 2 + 124 + 2 = 457).
+
+### Timeouts
+
+The 4 non-caught, non-unviable mutants (2 missed + 2 timeouts) were rerun with `--iterate --timeout 120`. The
+unmutated baseline of that rerun was 24 s build + 1 s test and passed (it never hung), so the 120 s limit is 120 times
+the baseline test time. Result: 2 missed, 1 caught, 1 timeout.
+
+- `strings.rs:66:37` (`-` to `+` in `DamerauLevenshtein::distance`): caught at the long limit, so it was slow, not a hang, and a test fails it. Detected.
+- `strings.rs:128:19` (`+=` to `*=` in `jaro`): hung again at 120 s against a 1 s baseline test. Detected as a hang (the mutant's effect, not a test result).
+
+### The 2 missed: equivalent, reasoned, not proven
+
+- `strings.rs:103:21`, `||` to `&&` in `jaro`: both-empty input already returned 1.0 at line 100. With `&&`, one empty input skips the guard, the match loops find nothing, and `matches == 0` (about line 121) returns 0.0, the value the guard returned. No input observes it. Reasoned from the source; no test shows it.
+- `taxonomy.rs:75:86`, `<` to `<=` in `common` (`s.0 < bs.0`): the candidates come from the keys of the ancestor map of one sense, so each `s` is a distinct id and never equals the best one's id; `<` and `<=` give the same answer on every input. Reasoned, not proven. The neighbouring mutants of that tie-break are killed by `a_full_tie_between_common_ancestors_names_the_lower_id` in `tests/boundaries.rs`: with `total < *bt` changed to `<=` the test fails, and it passes unmutated. With the `s.0 <= bs.0` mutant itself the test passes (run 2026-12-27), which is the equivalence above seen from the test side.
+
+## Earlier run (0.1.7)
+
 cargo-mutants over `semanticant-lexicon` at main `3f7b336` (0.1.7), `--no-shuffle -j 1`, whole crate test suite.
 Baseline: 12 s build + 1 s test; cargo-mutants auto-set the per-mutant test timeout to 20 s.
 
