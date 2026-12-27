@@ -145,3 +145,16 @@ b\thypernym\tn1
         v.reasons
     );
 }
+
+// Two common ancestors with the same score and the same summed distance: the lower id (listed first) is named.
+#[test]
+fn a_full_tie_between_common_ancestors_names_the_lower_id() {
+    let senses = "p\ten\tp\t\nq\ten\tq\t\na\ten\ta\t\nb\ten\tb\t\n";
+    let rels = "a\thypernym\tp\na\thypernym\tq\nb\thypernym\tp\nb\thypernym\tq\n";
+    let inv = InMemoryInventory::from_pack(&pack("lexicon", senses, rels)).unwrap();
+    let (a, b) = (inv.by_key("a").unwrap(), inv.by_key("b").unwrap());
+    let v = WuPalmer(&inv).score(&a, &b);
+    assert!(v.reasons[0].note.contains("lcs p "), "{}", v.reasons[0].note);
+    let v = WuPalmer(&inv).score(&b, &a);
+    assert!(v.reasons[0].note.contains("lcs p "), "{}", v.reasons[0].note);
+}
