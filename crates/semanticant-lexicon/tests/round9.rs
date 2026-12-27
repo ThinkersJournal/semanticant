@@ -148,3 +148,114 @@ fn a_verdict_of_f64_compares_with_partial_eq() {
     assert_eq!(m.score(&d, &c), m.score(&d, &c));
     assert_ne!(m.score(&d, &c), m.score(&d, &d));
 }
+
+fn close(a: f64, b: f64) -> bool {
+    (a - b).abs() < 1e-9
+}
+
+// root <- mid <- l1, mid <- l2: N = 4, depths 1,2,3,3, descendants 3,2,0,0.
+fn chain() -> InMemoryInventory {
+    let s = "root\ten\troot\t\nmid\ten\tmid\t\nl1\ten\tl1\t\nl2\ten\tl2\t\n";
+    let r = "mid\thypernym\troot\nl1\thypernym\tmid\nl2\thypernym\tmid\n";
+    InMemoryInventory::from_pack(&pack("lexicon", s, r)).unwrap()
+}
+
+#[test]
+fn string_and_token_measure_formulas() {
+    // restricted (optimal string alignment) Damerau-Levenshtein: one swap is one edit, `ca` to `abc` is 3
+    assert_eq!(DamerauLevenshtein::distance("ab", "ba"), 1);
+    assert_eq!(DamerauLevenshtein::distance("ca", "abc"), 3);
+    assert_eq!(Levenshtein::distance("ab", "ba"), 2);
+    // Dice counts bigrams as a multiset: 2 * common / (|X| + |Y|)
+    assert!(close(Dice.score("night", "nacht").value, 0.25));
+    assert!(close(Dice.score("aaa", "aa").value, 2.0 / 3.0));
+    // Overlap divides by the smaller set, Jaccard by the union
+    let a: std::collections::BTreeSet<String> = ["a", "b"].iter().map(|s| s.to_string()).collect();
+    let b: std::collections::BTreeSet<String> = ["a", "b", "c"].iter().map(|s| s.to_string()).collect();
+    assert!(close(Overlap.score(&a, &b).value, 1.0));
+    assert!(close(Jaccard.score(&a, &b).value, 2.0 / 3.0));
+    assert!(close(Containment.score(&a, &b).value, 1.0));
+    assert!(close(Containment.score(&b, &a).value, 2.0 / 3.0));
+}
+
+#[test]
+fn taxonomy_measure_formulas() {
+    let i = chain();
+    let id = |k: &str| i.by_key(k).unwrap();
+    let (root, mid, l1, l2) = (id("root"), id("mid"), id("l1"), id("l2"));
+    let n = 4f64;
+    let ic = |desc: f64| 1.0 - (desc + 1.0).ln() / n.ln();
+    // intrinsic IC: 1 - ln(descendants + 1) / ln(N); the root of everything is 0, a leaf 1
+    assert!(close(Resnik(&i).score(&root, &root).value, 0.0));
+    assert!(close(Resnik(&i).score(&mid, &mid).value, ic(2.0)));
+    assert!(close(Resnik(&i).score(&l1, &l1).value, 1.0));
+    assert!(close(Resnik(&i).score(&l1, &l2).value, ic(2.0)));
+    // path: 1 / (1 + edges through the common ancestor)
+    assert!(close(PathSimilarity(&i).score(&l1, &l2).value, 1.0 / 3.0));
+    assert!(close(PathSimilarity(&i).score(&l1, &root).value, 1.0 / 3.0));
+    // Wu-Palmer: 2 * depth / (edges a + edges b + 2 * depth), a root has depth 1
+    assert!(close(WuPalmer(&i).score(&l1, &l2).value, 2.0 / 3.0));
+    assert!(close(WuPalmer(&i).score(&l1, &root).value, 2.0 / 4.0));
+    // Lin: 2 * IC(lcs) / (IC a + IC b)
+    assert!(close(Lin(&i).score(&l1, &l2).value, ic(2.0)));
+    // Jiang-Conrath: 1 / (1 + IC a + IC b - 2 * IC lcs)
+    assert!(close(JiangConrath(&i).score(&l1, &l2).value, 1.0 / (1.0 + 2.0 - 2.0 * ic(2.0))));
+    // Leacock-Chodorow: 1 - ln(nodes on the shortest path) / ln(2 * deepest depth), here 3 and 3
+    assert!(close(LeacockChodorow(&i).score(&l1, &l2).value, 1.0 - 3f64.ln() / 6f64.ln()));
+    assert!(close(LeacockChodorow(&i).score(&l1, &l1).value, 1.0));
+}
+
+#[test]
+fn every_measure_is_symmetric_except_containment() {
+    let i = chain();
+    let id = |k: &str| i.by_key(k).unwrap();
+    let pairs = [(id("l1"), id("l2")), (id("l1"), id("root")), (id("mid"), id("l2"))];
+    let ms: Vec<Box<dyn Measure<SenseId> + '_>> = vec![
+        Box::new(PathSimilarity(&i)),
+        Box::new(WuPalmer(&i)),
+        Box::new(Resnik(&i)),
+        Box::new(Lin(&i)),
+        Box::new(JiangConrath(&i)),
+        Box::new(LeacockChodorow(&i)),
+    ];
+    for m in &ms {
+        for (a, b) in &pairs {
+            assert_eq!(m.score(a, b).value, m.score(b, a).value);
+        }
+    }
+    for (a, b) in [("night", "nacht"), ("ab", "abc"), ("martha", "marhta")] {
+        assert_eq!(Levenshtein.score(a, b).value, Levenshtein.score(b, a).value);
+        assert_eq!(DamerauLevenshtein.score(a, b).value, DamerauLevenshtein.score(b, a).value);
+        assert_eq!(JaroWinkler.score(a, b).value, JaroWinkler.score(b, a).value);
+        assert_eq!(Dice.score(a, b).value, Dice.score(b, a).value);
+    }
+    let s = |v: &[&str]| -> std::collections::BTreeSet<String> { v.iter().map(|x| x.to_string()).collect() };
+    let (x, y) = (s(&["a", "b"]), s(&["b", "c", "d"]));
+    assert_eq!(Jaccard.score(&x, &y).value, Jaccard.score(&y, &x).value);
+    assert_eq!(Overlap.score(&x, &y).value, Overlap.score(&y, &x).value);
+    assert_ne!(Containment.score(&x, &y).value, Containment.score(&y, &x).value);
+}
+
+#[test]
+fn related_and_other_relations_have_no_inverse_but_synonym_and_antonym_are_symmetric() {
+    assert_eq!(Relation::Related.inverse(), None);
+    assert_eq!(Relation::Other("x".into()).inverse(), None);
+    assert_eq!(Relation::Synonym.inverse(), Some(Relation::Synonym));
+    assert_eq!(Relation::Antonym.inverse(), Some(Relation::Antonym));
+    assert_eq!(Relation::Meronym.inverse(), Some(Relation::Holonym));
+    let s = "a\ten\ta\t\nb\ten\tb\t\n";
+    let i = InMemoryInventory::from_pack(&pack("lexicon", s, "a\trelated\tb\na\tsimilar_to\tb\n")).unwrap();
+    let (a, b) = (i.by_key("a").unwrap(), i.by_key("b").unwrap());
+    assert_eq!(i.relations(a, &Relation::Related), vec![b]);
+    assert!(i.relations(b, &Relation::Related).is_empty());
+    assert_eq!(i.relations(a, &Relation::Other("similar_to".into())), vec![b]);
+    assert!(i.relations(b, &Relation::Other("similar_to".into())).is_empty());
+}
+
+#[test]
+fn a_shared_measure_needs_send_and_sync_spelled_out() {
+    fn shared<T: Send + Sync + ?Sized>(_: &T) {}
+    let m: Box<dyn Measure<str> + Send + Sync> = Box::new(Dice);
+    shared(&*m);
+    assert!(close(m.score("ab", "ab").value, 1.0));
+}
