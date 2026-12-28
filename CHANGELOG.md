@@ -4,6 +4,7 @@ One version for the whole project. Pre-1.0: a breaking change bumps the second n
 
 ## Unreleased
 
+- CI: `actions/checkout` v4 to v7.
 - Docs and tests only: the `semanticant-lexicon` and `semanticant-value` READMEs state more of their behaviour, each pinned by `tests/round9.rs`.
 
 ## 0.2.1 - 2026-12-27 (allocated by pm-assist; fixes and docs, not breaking)
