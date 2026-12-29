@@ -2,6 +2,10 @@
 
 One version for the whole project. Pre-1.0: a breaking change bumps the second number.
 
+## Unreleased
+
+- `easyants-card.toml`: a shorter sentence and a ten-line-or-less excerpt; `examples/quickstart.rs` shows the first use at the top, with its in-memory pack in a helper below.
+
 ## 0.2.3 - 2026-12-29 (allocated by pm-assist; docs and tests, not breaking)
 
 - CI: `actions/checkout` v4 to v7.
